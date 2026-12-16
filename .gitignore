@@ -63,3 +63,7 @@ local.properties
 
 # IDE
 .vscode/
+
+# Build-time config (real values, never commit)
+config/*.json
+!config/env.example.json
