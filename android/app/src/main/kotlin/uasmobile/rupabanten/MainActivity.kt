@@ -1,4 +1,4 @@
-package com.example.rupa_banten
+package uasmobile.rupa_banten
 
 import io.flutter.embedding.android.FlutterActivity
 
