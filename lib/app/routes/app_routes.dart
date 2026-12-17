@@ -1,20 +1,22 @@
 
 abstract final class AppRoutes {
-  // General
   static const splash = '/';
   static const login = '/login';
   static const register = '/register';
 
-  // Buyer
-  static const buyerHome = '/buyer/home';
-  static const buyerCatalog = '/buyer/catalog';
-  static const buyerProductDetail = '/buyer/product-detail';
-  static const buyerCart = '/buyer/cart';
-  static const buyerOrders = '/buyer/orders';
+  // Buyer navigation
+  static const home = '/home';
+  static const productDetail = '/product-detail';
+  static const cart = '/cart';
+  static const checkout = '/checkout';
+  static const orders = '/orders';
+  static const profile = '/profile';
 
-  // Seller
-  static const sellerHome = '/seller/home';
-  static const sellerProducts = '/seller/products';
-  static const sellerProductForm = '/seller/products/form';
-  static const sellerOrders = '/seller/orders';
+  // Seller navigation
+  static const sellerDashboard = '/seller-dashboard';
+
+  // Role-based destination
+  static String homeForRole(String? role) {
+    return role == 'seller' ? sellerDashboard : home;
+  }
 }
