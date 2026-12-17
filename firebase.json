@@ -1,0 +1,23 @@
+
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "rupa-banten",
+          "appId": "1:938382948819:android:4475b75bbf6e8572f5d726",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "rupa-banten",
+          "configurations": {
+            "android": "1:938382948819:android:4475b75bbf6e8572f5d726",
+            "web": "1:938382948819:web:172a826808791129f5d726"
+          }
+        }
+      }
+    }
+  }
+}

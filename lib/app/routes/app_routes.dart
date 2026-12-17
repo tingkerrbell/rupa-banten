@@ -1,0 +1,22 @@
+
+abstract final class AppRoutes {
+  static const splash = '/';
+  static const login = '/login';
+  static const register = '/register';
+
+  // Buyer navigation
+  static const home = '/home';
+  static const productDetail = '/product-detail';
+  static const cart = '/cart';
+  static const checkout = '/checkout';
+  static const orders = '/orders';
+  static const profile = '/profile';
+
+  // Seller navigation
+  static const sellerDashboard = '/seller-dashboard';
+
+  // Role-based destination
+  static String homeForRole(String? role) {
+    return role == 'seller' ? sellerDashboard : home;
+  }
+}
