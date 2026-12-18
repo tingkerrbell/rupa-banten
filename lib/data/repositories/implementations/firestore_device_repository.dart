@@ -1,13 +1,11 @@
-
 import '../../providers/remote/firestore_provider.dart';
 import '../device_repository.dart';
 
 class FirestoreDeviceRepository implements DeviceRepository {
   final FirestoreProvider _provider;
 
-  FirestoreDeviceRepository({
-    FirestoreProvider? provider,
-  }) : _provider = provider ?? FirestoreProvider();
+  FirestoreDeviceRepository({FirestoreProvider? provider})
+    : _provider = provider ?? FirestoreProvider();
 
   @override
   Future<void> saveDevice({
@@ -15,9 +13,7 @@ class FirestoreDeviceRepository implements DeviceRepository {
     required String installationId,
     required String platform,
   }) async {
-    final reference = _provider.document(
-      'users/$uid/devices/$installationId',
-    );
+    final reference = _provider.document('users/$uid/devices/$installationId');
 
     final snapshot = await reference.get();
     final now = DateTime.now();
@@ -43,8 +39,6 @@ class FirestoreDeviceRepository implements DeviceRepository {
     required String uid,
     required String installationId,
   }) async {
-    await _provider
-        .document('users/$uid/devices/$installationId')
-        .delete();
+    await _provider.document('users/$uid/devices/$installationId').delete();
   }
 }

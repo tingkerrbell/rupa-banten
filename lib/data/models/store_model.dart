@@ -1,4 +1,3 @@
-
 class StoreModel {
   final String id;
   final String ownerId;

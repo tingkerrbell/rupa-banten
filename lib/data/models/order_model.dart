@@ -1,6 +1,4 @@
-
 class OrderItemModel {
-  
   final String productId;
   final String productName;
   final String? imageUrl;
@@ -73,9 +71,10 @@ class OrderModel {
       sellerId: json['sellerId'] as String,
       storeId: json['storeId'] as String,
       items: (json['items'] as List<dynamic>? ?? [])
-          .map((item) => OrderItemModel.fromJson(
-                Map<String, dynamic>.from(item as Map),
-              ))
+          .map(
+            (item) =>
+                OrderItemModel.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
           .toList(),
       subtotal: json['subtotal'] as num,
       total: json['total'] as num,

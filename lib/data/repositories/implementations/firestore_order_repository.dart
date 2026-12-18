@@ -1,4 +1,3 @@
-
 import '../../models/order_model.dart';
 import '../../providers/remote/firestore_provider.dart';
 import '../order_repository.dart';
@@ -6,9 +5,8 @@ import '../order_repository.dart';
 class FirestoreOrderRepository implements OrderRepository {
   final FirestoreProvider _provider;
 
-  FirestoreOrderRepository({
-    FirestoreProvider? provider,
-  }) : _provider = provider ?? FirestoreProvider();
+  FirestoreOrderRepository({FirestoreProvider? provider})
+    : _provider = provider ?? FirestoreProvider();
 
   static const String _collection = 'orders';
 
@@ -20,10 +18,7 @@ class FirestoreOrderRepository implements OrderRepository {
         .get();
 
     return snapshot.docs.map((doc) {
-      return OrderModel.fromJson({
-        ...doc.data(),
-        'id': doc.id,
-      });
+      return OrderModel.fromJson({...doc.data(), 'id': doc.id});
     }).toList();
   }
 
@@ -35,34 +30,24 @@ class FirestoreOrderRepository implements OrderRepository {
         .get();
 
     return snapshot.docs.map((doc) {
-      return OrderModel.fromJson({
-        ...doc.data(),
-        'id': doc.id,
-      });
+      return OrderModel.fromJson({...doc.data(), 'id': doc.id});
     }).toList();
   }
 
   @override
   Future<OrderModel?> getOrderById(String orderId) async {
-    final snapshot = await _provider
-        .document('$_collection/$orderId')
-        .get();
+    final snapshot = await _provider.document('$_collection/$orderId').get();
 
     if (!snapshot.exists || snapshot.data() == null) {
       return null;
     }
 
-    return OrderModel.fromJson({
-      ...snapshot.data()!,
-      'id': snapshot.id,
-    });
+    return OrderModel.fromJson({...snapshot.data()!, 'id': snapshot.id});
   }
 
   @override
   Future<void> createOrder(OrderModel order) async {
-    await _provider
-        .document('$_collection/${order.id}')
-        .set(order.toJson());
+    await _provider.document('$_collection/${order.id}').set(order.toJson());
   }
 
   @override
@@ -70,9 +55,7 @@ class FirestoreOrderRepository implements OrderRepository {
     required String orderId,
     required String status,
   }) async {
-    await _provider
-        .document('$_collection/$orderId')
-        .update({
+    await _provider.document('$_collection/$orderId').update({
       'status': status,
       'updatedAt': DateTime.now().toIso8601String(),
     });
@@ -80,9 +63,6 @@ class FirestoreOrderRepository implements OrderRepository {
 
   @override
   Future<void> cancelOrder(String orderId) async {
-    await updateOrderStatus(
-      orderId: orderId,
-      status: 'cancelled',
-    );
+    await updateOrderStatus(orderId: orderId, status: 'cancelled');
   }
 }

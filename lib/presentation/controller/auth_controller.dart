@@ -1,9 +1,9 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/routes/app_routes.dart';
 import '../../core/services/cart_sync_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../data/models/user_model.dart';
@@ -31,17 +31,15 @@ class AuthController extends GetxController {
   }
 
   void _listenForInstallationId() {
-    // Listen for FID changes.
-    _installationIdSubscription =
-        _notificationService.installationIdChanges.listen((id) {
-      final user = currentUser.value;
+    _installationIdSubscription = _notificationService.installationIdChanges
+        .listen((id) {
+          final user = currentUser.value;
 
-      if (id != null && user != null) {
-        unawaited(_saveDevice(user, id));
-      }
-    });
+          if (id != null && user != null) {
+            unawaited(_saveDevice(user, id));
+          }
+        });
 
-    // Handle FID that arrived before login.
     final id = _notificationService.installationId;
     final user = currentUser.value;
 
@@ -70,10 +68,7 @@ class AuthController extends GetxController {
 
       if (id == null) return;
 
-      await _deviceRepository.removeDevice(
-        uid: user.uid,
-        installationId: id,
-      );
+      await _deviceRepository.removeDevice(uid: user.uid, installationId: id);
 
       debugPrint('Device unregistered for user: ${user.uid}');
     } catch (e) {
@@ -109,10 +104,7 @@ class AuthController extends GetxController {
     }
   }
 
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     try {
       isLoading.value = true;
 
@@ -158,6 +150,7 @@ class AuthController extends GetxController {
     required String name,
     required String email,
     required String password,
+    required String role,
   }) async {
     try {
       isLoading.value = true;
@@ -166,6 +159,7 @@ class AuthController extends GetxController {
         name: name.trim(),
         email: email.trim(),
         password: password,
+        role: role,
       );
 
       if (user == null) {
@@ -205,36 +199,29 @@ class AuthController extends GetxController {
     }
   }
 
-  Future<bool> signOut() async {
+  Future<void> signOut() async {
     try {
       isLoading.value = true;
 
       final user = currentUser.value;
 
+      await _cartSyncService.stopListening();
+
       if (user != null) {
         await _removeCurrentDevice(user);
       }
 
-      await _cartSyncService.stopListening();
       await _authRepository.signOut();
 
       currentUser.value = null;
 
-      Get.snackbar(
-        'Berhasil',
-        'Kamu berhasil logout.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-
-      return true;
+      Get.offAllNamed(AppRoutes.login);
     } catch (e) {
       Get.snackbar(
         'Logout gagal',
         e.toString(),
         snackPosition: SnackPosition.BOTTOM,
       );
-
-      return false;
     } finally {
       isLoading.value = false;
     }
@@ -252,11 +239,7 @@ class AuthController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      Get.snackbar(
-        'Gagal',
-        e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Get.snackbar('Gagal', e.toString(), snackPosition: SnackPosition.BOTTOM);
     } finally {
       isLoading.value = false;
     }

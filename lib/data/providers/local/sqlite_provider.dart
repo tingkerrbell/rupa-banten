@@ -1,4 +1,3 @@
-
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -117,10 +116,7 @@ class SQLiteProvider {
 
         await db.update(
           'cart_items',
-          {
-            'quantity': currentQuantity + item.quantity,
-            'is_synced': 0,
-          },
+          {'quantity': currentQuantity + item.quantity, 'is_synced': 0},
           where: 'buyer_id = ? AND product_id = ?',
           whereArgs: [buyerId, item.productId],
         );
@@ -148,10 +144,7 @@ class SQLiteProvider {
 
     await db.update(
       'cart_items',
-      {
-        'quantity': quantity,
-        'is_synced': 0,
-      },
+      {'quantity': quantity, 'is_synced': 0},
       where: 'buyer_id = ? AND product_id = ? AND is_deleted = 0',
       whereArgs: [buyerId, productId],
     );
@@ -167,10 +160,7 @@ class SQLiteProvider {
 
     await db.update(
       'cart_items',
-      {
-        'selected': selected ? 1 : 0,
-        'is_synced': 0,
-      },
+      {'selected': selected ? 1 : 0, 'is_synced': 0},
       where: 'buyer_id = ? AND product_id = ? AND is_deleted = 0',
       whereArgs: [buyerId, productId],
     );
@@ -185,10 +175,7 @@ class SQLiteProvider {
 
     await db.update(
       'cart_items',
-      {
-        'is_deleted': 1,
-        'is_synced': 0,
-      },
+      {'is_deleted': 1, 'is_synced': 0},
       where: 'buyer_id = ? AND product_id = ?',
       whereArgs: [buyerId, productId],
     );
@@ -200,10 +187,7 @@ class SQLiteProvider {
 
     await db.update(
       'cart_items',
-      {
-        'is_deleted': 1,
-        'is_synced': 0,
-      },
+      {'is_deleted': 1, 'is_synced': 0},
       where: 'buyer_id = ? AND is_deleted = 0',
       whereArgs: [buyerId],
     );
@@ -245,14 +229,7 @@ class SQLiteProvider {
         AND is_deleted = ?
         AND is_synced = 0
       ''',
-      whereArgs: [
-        buyerId,
-        productId,
-        storeId,
-        quantity,
-        selected,
-        isDeleted,
-      ],
+      whereArgs: [buyerId, productId, storeId, quantity, selected, isDeleted],
     );
   }
 
@@ -277,10 +254,7 @@ class SQLiteProvider {
         buyer_id = ?
         AND product_id LIKE ?
       ''',
-      whereArgs: [
-        buyerId,
-        'cart-sync-test-%',
-      ],
+      whereArgs: [buyerId, 'cart-sync-test-%'],
     );
   }
 

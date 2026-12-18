@@ -1,4 +1,3 @@
-
 class CheckoutModel {
   final String id;
   final String buyerId;

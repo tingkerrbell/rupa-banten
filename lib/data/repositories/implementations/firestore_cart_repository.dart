@@ -1,4 +1,3 @@
-
 import '../../models/cart_model.dart';
 import '../../providers/remote/firestore_provider.dart';
 import '../cart_repository.dart';
@@ -6,26 +5,20 @@ import '../cart_repository.dart';
 class FirestoreCartRepository implements CartRepository {
   final FirestoreProvider _provider;
 
-  FirestoreCartRepository({
-    FirestoreProvider? provider,
-  }) : _provider = provider ?? FirestoreProvider();
+  FirestoreCartRepository({FirestoreProvider? provider})
+    : _provider = provider ?? FirestoreProvider();
 
   static const String _collection = 'carts';
 
   @override
   Future<CartModel?> getCart(String buyerId) async {
-    final snapshot = await _provider
-        .document('$_collection/$buyerId')
-        .get();
+    final snapshot = await _provider.document('$_collection/$buyerId').get();
 
     if (!snapshot.exists || snapshot.data() == null) {
       return null;
     }
 
-    return CartModel.fromJson({
-      ...snapshot.data()!,
-      'id': snapshot.id,
-    });
+    return CartModel.fromJson({...snapshot.data()!, 'id': snapshot.id});
   }
 
   @override

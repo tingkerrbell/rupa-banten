@@ -1,6 +1,3 @@
-
-
-
 import '../../models/user_model.dart';
 import '../../providers/remote/firebase_auth_provider.dart';
 import '../../providers/remote/firestore_provider.dart';
@@ -13,8 +10,8 @@ class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({
     FirebaseAuthProvider? authProvider,
     FirestoreProvider? firestoreProvider,
-  })  : _authProvider = authProvider ?? FirebaseAuthProvider(),
-        _firestoreProvider = firestoreProvider ?? FirestoreProvider();
+  }) : _authProvider = authProvider ?? FirebaseAuthProvider(),
+       _firestoreProvider = firestoreProvider ?? FirestoreProvider();
 
   static const String _collection = 'users';
 
@@ -35,11 +32,17 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  @override
   Future<UserModel?> signUp({
     required String name,
     required String email,
     required String password,
+    required String role,
   }) async {
+    if (!['buyer', 'seller'].contains(role)) {
+      throw Exception('Role tidak valid.');
+    }
+
     final credential = await _authProvider.signUp(
       email: email,
       password: password,
@@ -54,8 +57,8 @@ class FirebaseAuthRepository implements AuthRepository {
       uid: firebaseUser.uid,
       name: name,
       email: email,
-      roles: ['buyer'],
-      activeRole: 'buyer',
+      roles: [role],
+      activeRole: role,
       createdAt: now,
       updatedAt: now,
     );
@@ -90,9 +93,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> updateUser(UserModel user) async {
-    await _firestoreProvider
-        .document('$_collection/${user.uid}')
-        .update({
+    await _firestoreProvider.document('$_collection/${user.uid}').update({
       ...user.toJson(),
       'updatedAt': DateTime.now().toIso8601String(),
     });
@@ -102,6 +103,7 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> resetPassword(String email) {
     return _authProvider.resetPassword(email);
   }
+
   @override
   Future<void> updateActiveRole({
     required String uid,
@@ -121,12 +123,9 @@ class FirebaseAuthRepository implements AuthRepository {
       throw Exception('Pengguna tidak memiliki akses ke role $role.');
     }
 
-    await _firestoreProvider
-        .document('$_collection/$uid')
-        .update({
+    await _firestoreProvider.document('$_collection/$uid').update({
       'activeRole': role,
       'updatedAt': DateTime.now().toIso8601String(),
     });
   }
-
 }

@@ -17,8 +17,5 @@ abstract class ProductRepository {
 
   Future<void> deleteProduct(String productId);
 
-  Future<void> updateStock({
-    required String productId,
-    required int stock,
-  });
+  Future<void> updateStock({required String productId, required int stock});
 }

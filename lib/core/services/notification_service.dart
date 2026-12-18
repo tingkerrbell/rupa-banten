@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -7,9 +6,8 @@ import '../../data/providers/remote/firebase_messaging.dart';
 class NotificationService extends GetxService {
   final FirebaseMessagingProvider _provider;
 
-  NotificationService({
-    FirebaseMessagingProvider? provider,
-  }) : _provider = provider ?? FirebaseMessagingProvider();
+  NotificationService({FirebaseMessagingProvider? provider})
+    : _provider = provider ?? FirebaseMessagingProvider();
 
   bool _initialized = false;
 

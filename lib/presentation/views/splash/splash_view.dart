@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -29,9 +28,7 @@ class _SplashViewState extends State<SplashView> {
     final currentUser = authController.currentUser.value;
 
     if (currentUser != null) {
-      Get.offAllNamed(
-        AppRoutes.homeForRole(currentUser.activeRole),
-      );
+      Get.offAllNamed(AppRoutes.homeForRole(currentUser.activeRole));
     } else {
       Get.offAllNamed(AppRoutes.login);
     }
@@ -39,10 +36,6 @@ class _SplashViewState extends State<SplashView> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

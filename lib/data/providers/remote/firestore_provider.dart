@@ -4,17 +4,13 @@ class FirestoreProvider {
   final FirebaseFirestore _firestore;
 
   FirestoreProvider({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
-  CollectionReference<Map<String, dynamic>> collection(
-    String path,
-  ) {
+  CollectionReference<Map<String, dynamic>> collection(String path) {
     return _firestore.collection(path);
   }
 
-  DocumentReference<Map<String, dynamic>> document(
-    String path,
-  ) {
+  DocumentReference<Map<String, dynamic>> document(String path) {
     return _firestore.doc(path);
   }
 }

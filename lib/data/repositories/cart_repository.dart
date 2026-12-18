@@ -1,13 +1,9 @@
-
 import '../models/cart_model.dart';
 
 abstract class CartRepository {
   Future<CartModel?> getCart(String buyerId);
 
-  Future<void> addItem({
-    required String buyerId,
-    required CartItemModel item,
-  });
+  Future<void> addItem({required String buyerId, required CartItemModel item});
 
   Future<void> updateItemQuantity({
     required String buyerId,
@@ -15,10 +11,7 @@ abstract class CartRepository {
     required int quantity,
   });
 
-  Future<void> removeItem({
-    required String buyerId,
-    required String productId,
-  });
+  Future<void> removeItem({required String buyerId, required String productId});
 
   Future<void> clearCart(String buyerId);
 
