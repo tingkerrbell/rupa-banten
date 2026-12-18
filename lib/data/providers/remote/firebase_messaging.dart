@@ -4,14 +4,10 @@ class FirebaseMessagingProvider {
   final FirebaseMessaging _messaging;
 
   FirebaseMessagingProvider({FirebaseMessaging? messaging})
-      : _messaging = messaging ?? FirebaseMessaging.instance;
+    : _messaging = messaging ?? FirebaseMessaging.instance;
 
   Future<void> requestPermission() async {
-    await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    await _messaging.requestPermission(alert: true, badge: true, sound: true);
   }
 
   Future<void> register() {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,9 +15,7 @@ class DummyHomePage extends StatelessWidget {
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
         title: const Text('Konfirmasi Logout'),
-        content: const Text(
-          'Apakah kamu yakin ingin keluar dari akun?',
-        ),
+        content: const Text('Apakah kamu yakin ingin keluar dari akun?'),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
@@ -34,11 +31,7 @@ class DummyHomePage extends StatelessWidget {
 
     if (confirmed != true) return;
 
-    final success = await Get.find<AuthController>().signOut();
-
-    if (success) {
-      Get.offAllNamed(AppRoutes.login);
-    }
+    await Get.find<AuthController>().signOut();
   }
 
   Future<void> _testCartSync() async {
@@ -65,7 +58,7 @@ class DummyHomePage extends StatelessWidget {
       Get.snackbar(
         'Role Tidak Ditemukan',
         'Role aplikasi: ${user.roles}\n'
-        'Active role: ${user.activeRole}',
+            'Active role: ${user.activeRole}',
         duration: const Duration(seconds: 7),
       );
       return;
@@ -89,8 +82,7 @@ class DummyHomePage extends StatelessWidget {
         ),
       );
 
-      final beforeSync =
-          await sqlite.getUnsyncedCartItems(user.uid);
+      final beforeSync = await sqlite.getUnsyncedCartItems(user.uid);
 
       final testItemBefore = beforeSync.any(
         (item) => item['product_id'] == productId,
@@ -98,20 +90,16 @@ class DummyHomePage extends StatelessWidget {
 
       await syncService.syncCart(user.uid);
 
-      final afterSync =
-          await sqlite.getUnsyncedCartItems(user.uid);
+      final afterSync = await sqlite.getUnsyncedCartItems(user.uid);
 
       final testItemAfter = afterSync.any(
         (item) => item['product_id'] == productId,
       );
 
-      final remoteCart =
-          await cartRepository.getCart(user.uid);
+      final remoteCart = await cartRepository.getCart(user.uid);
 
-      final existsRemote = remoteCart?.items.any(
-            (item) => item.productId == productId,
-          ) ??
-          false;
+      final existsRemote =
+          remoteCart?.items.any((item) => item.productId == productId) ?? false;
 
       final syncSuccess = existsRemote && !testItemAfter;
 
@@ -148,10 +136,7 @@ class DummyHomePage extends StatelessWidget {
     final user = Get.find<AuthController>().currentUser.value;
 
     if (user == null) {
-      Get.snackbar(
-        'Gagal',
-        'Data user belum tersedia. Silakan login ulang.',
-      );
+      Get.snackbar('Gagal', 'Data user belum tersedia. Silakan login ulang.');
       return;
     }
 
@@ -188,8 +173,7 @@ class DummyHomePage extends StatelessWidget {
     try {
       final sqlite = Get.find<SQLiteProvider>();
 
-      final deletedCount =
-          await sqlite.deleteCartSyncTestItems(user.uid);
+      final deletedCount = await sqlite.deleteCartSyncTestItems(user.uid);
 
       debugPrint('========== CART CLEANUP ==========');
       debugPrint('BUYER ID: ${user.uid}');
@@ -289,8 +273,7 @@ class DummyCartPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return _DummyScaffold(
       title: 'Keranjang',
-      description:
-          'Daftar produk yang dipilih pembeli sebelum checkout.',
+      description: 'Daftar produk yang dipilih pembeli sebelum checkout.',
       actions: [
         _DummyAction('Lanjut Belanja', AppRoutes.home),
         _DummyAction('Lanjut Checkout', AppRoutes.checkout),
@@ -306,8 +289,7 @@ class DummyCheckoutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return _DummyScaffold(
       title: 'Checkout',
-      description:
-          'Halaman konfirmasi pesanan dan simulasi pembayaran.',
+      description: 'Halaman konfirmasi pesanan dan simulasi pembayaran.',
       actions: [
         _DummyAction('Kembali ke Keranjang', AppRoutes.cart),
         _DummyAction('Lihat Riwayat Pesanan', AppRoutes.orders),
@@ -323,8 +305,7 @@ class DummyOrdersPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return _DummyScaffold(
       title: 'Riwayat Pesanan',
-      description:
-          'Daftar pesanan dan informasi status pesanan pembeli.',
+      description: 'Daftar pesanan dan informasi status pesanan pembeli.',
       actions: [
         _DummyAction('Kembali ke Home', AppRoutes.home),
         _DummyAction('Lihat Profil', AppRoutes.profile),
@@ -340,9 +321,7 @@ class DummyProfilePage extends StatelessWidget {
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
         title: const Text('Konfirmasi Logout'),
-        content: const Text(
-          'Apakah kamu yakin ingin keluar dari akun?',
-        ),
+        content: const Text('Apakah kamu yakin ingin keluar dari akun?'),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
@@ -358,20 +337,14 @@ class DummyProfilePage extends StatelessWidget {
 
     if (confirmed != true) return;
 
-    final authController = Get.find<AuthController>();
-    final success = await authController.signOut();
-
-    if (success) {
-      Get.offAllNamed(AppRoutes.login);
-    }
+    await Get.find<AuthController>().signOut();
   }
 
   @override
   Widget build(BuildContext context) {
     return _DummyScaffold(
       title: 'Profil Pengguna',
-      description:
-          'Informasi akun dan identitas pengguna Rupa Banten.',
+      description: 'Informasi akun dan identitas pengguna Rupa Banten.',
       actions: [
         _DummyAction('Kembali ke Home', AppRoutes.home),
         _DummyAction('Riwayat Pesanan', AppRoutes.orders),
@@ -406,10 +379,7 @@ class _DummyScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(title), centerTitle: true),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -418,10 +388,7 @@ class _DummyScaffold extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  Icons.check_circle_outline,
-                  size: 64,
-                ),
+                const Icon(Icons.check_circle_outline, size: 64),
                 const SizedBox(height: 20),
                 Text(
                   title,
@@ -429,10 +396,7 @@ class _DummyScaffold extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  description,
-                  textAlign: TextAlign.center,
-                ),
+                Text(description, textAlign: TextAlign.center),
                 const SizedBox(height: 28),
                 ...actions.map(
                   (action) => Padding(
@@ -445,10 +409,7 @@ class _DummyScaffold extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (footer != null) ...[
-                  const SizedBox(height: 12),
-                  footer!,
-                ],
+                if (footer != null) ...[const SizedBox(height: 12), footer!],
               ],
             ),
           ),

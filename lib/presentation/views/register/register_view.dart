@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -21,44 +20,110 @@ class _RegisterViewState extends State<RegisterView> {
 
   final RxBool _obscurePassword = true.obs;
 
-Future<void> _register() async {
-  final name = _nameController.text.trim();
-  final email = _emailController.text.trim();
-  final password = _passwordController.text;
+  String _selectedRole = 'buyer';
 
-  if (name.isEmpty || email.isEmpty || password.isEmpty) {
-    Get.snackbar(
-      'Perhatian',
-      'Semua field wajib diisi.',
-      snackPosition: SnackPosition.BOTTOM,
+  Future<void> _register() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+      Get.snackbar(
+        'Perhatian',
+        'Semua field wajib diisi.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    if (password.length < 6) {
+      Get.snackbar(
+        'Perhatian',
+        'Password minimal 6 karakter.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final success = await _authController.signUp(
+      name: name,
+      email: email,
+      password: password,
+      role: _selectedRole,
     );
-    return;
+
+    if (success) {
+      Get.offAllNamed(
+        AppRoutes.homeForRole(_authController.currentUser.value?.activeRole),
+      );
+    }
   }
 
-  if (password.length < 6) {
-    Get.snackbar(
-      'Perhatian',
-      'Password minimal 6 karakter.',
-      snackPosition: SnackPosition.BOTTOM,
+  Widget _buildRoleOption({
+    required String role,
+    required String title,
+    required String description,
+    required IconData icon,
+  }) {
+    final isSelected = _selectedRole == role;
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedRole = role;
+        });
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : Colors.grey.shade400,
+            width: isSelected ? 2 : 1,
+          ),
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08)
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 30,
+              color: isSelected
+                  ? Theme.of(context).colorScheme.primary
+                  : Colors.grey,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Icon(
+                Icons.check_circle,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+          ],
+        ),
+      ),
     );
-    return;
   }
-
-  final success = await _authController.signUp(
-    name: name,
-    email: email,
-    password: password,
-  );
-
-  if (success) {
-  Get.offAllNamed(
-    AppRoutes.homeForRole(
-      _authController.currentUser.value?.activeRole,
-    ),
-  );
-}
-}
-
 
   @override
   void dispose() {
@@ -71,9 +136,7 @@ Future<void> _register() async {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daftar Akun'),
-      ),
+      appBar: AppBar(title: const Text('Daftar Akun')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -83,18 +146,12 @@ Future<void> _register() async {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.storefront_rounded,
-                    size: 64,
-                  ),
+                  const Icon(Icons.storefront_rounded, size: 64),
                   const SizedBox(height: 24),
                   const Text(
                     'Bergabung dengan Rupa Banten',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -102,6 +159,7 @@ Future<void> _register() async {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
+
                   const Text(
                     'Nama Lengkap',
                     style: TextStyle(fontWeight: FontWeight.w600),
@@ -117,6 +175,7 @@ Future<void> _register() async {
                     ),
                   ),
                   const SizedBox(height: 20),
+
                   const Text(
                     'Email',
                     style: TextStyle(fontWeight: FontWeight.w600),
@@ -132,6 +191,7 @@ Future<void> _register() async {
                     ),
                   ),
                   const SizedBox(height: 20),
+
                   const Text(
                     'Password',
                     style: TextStyle(fontWeight: FontWeight.w600),
@@ -156,6 +216,28 @@ Future<void> _register() async {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 24),
+
+                  const Text(
+                    'Daftar Sebagai',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 10),
+
+                  _buildRoleOption(
+                    role: 'buyer',
+                    title: 'Pembeli',
+                    description: 'Jelajahi dan beli produk UMKM lokal Banten.',
+                    icon: Icons.shopping_bag_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildRoleOption(
+                    role: 'seller',
+                    title: 'Penjual',
+                    description: 'Kelola toko dan jual produk lokal Banten.',
+                    icon: Icons.storefront_outlined,
+                  ),
+
                   const SizedBox(height: 28),
                   Obx(
                     () => ElevatedButton(
@@ -169,14 +251,13 @@ Future<void> _register() async {
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Text('Daftar'),
                     ),
                   ),
                   const SizedBox(height: 20),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

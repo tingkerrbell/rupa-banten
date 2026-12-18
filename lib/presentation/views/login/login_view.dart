@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -33,17 +32,12 @@ class _LoginViewState extends State<LoginView> {
       return;
     }
 
-    await _authController.signIn(
-      email: email,
-      password: password,
-    );
+    await _authController.signIn(email: email, password: password);
 
     if (_authController.currentUser.value != null) {
       Get.offAllNamed(
-  AppRoutes.homeForRole(
-    _authController.currentUser.value?.activeRole,
-  ),
-);
+        AppRoutes.homeForRole(_authController.currentUser.value?.activeRole),
+      );
     }
   }
 
@@ -66,18 +60,12 @@ class _LoginViewState extends State<LoginView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.storefront_rounded,
-                    size: 72,
-                  ),
+                  const Icon(Icons.storefront_rounded, size: 72),
                   const SizedBox(height: 24),
                   const Text(
                     'Selamat Datang!',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -149,9 +137,7 @@ class _LoginViewState extends State<LoginView> {
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Text('Masuk'),
                     ),

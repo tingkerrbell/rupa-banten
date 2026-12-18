@@ -5,17 +5,13 @@ class FirestoreService extends GetxService {
   final FirebaseFirestore _firestore;
 
   FirestoreService({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
-  CollectionReference<Map<String, dynamic>> collection(
-    String path,
-  ) {
+  CollectionReference<Map<String, dynamic>> collection(String path) {
     return _firestore.collection(path);
   }
 
-  DocumentReference<Map<String, dynamic>> document(
-    String path,
-  ) {
+  DocumentReference<Map<String, dynamic>> document(String path) {
     return _firestore.doc(path);
   }
 
@@ -24,10 +20,7 @@ class FirestoreService extends GetxService {
     required Map<String, dynamic> data,
     bool merge = true,
   }) {
-    return _firestore.doc(path).set(
-      data,
-      SetOptions(merge: merge),
-    );
+    return _firestore.doc(path).set(data, SetOptions(merge: merge));
   }
 
   Future<Map<String, dynamic>?> getData(String path) async {

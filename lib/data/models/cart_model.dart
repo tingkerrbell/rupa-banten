@@ -1,4 +1,3 @@
-
 class CartItemModel {
   final String productId;
   final String storeId;
@@ -49,9 +48,10 @@ class CartModel {
       id: json['id'] as String,
       buyerId: json['buyerId'] as String,
       items: (json['items'] as List<dynamic>? ?? [])
-          .map((item) => CartItemModel.fromJson(
-                Map<String, dynamic>.from(item as Map),
-              ))
+          .map(
+            (item) =>
+                CartItemModel.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
           .toList(),
       updatedAt: _parseDate(json['updatedAt']),
     );

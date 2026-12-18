@@ -1,4 +1,3 @@
-
 abstract class DeviceRepository {
   Future<void> saveDevice({
     required String uid,

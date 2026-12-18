@@ -1,6 +1,7 @@
-
 import 'package:get/get.dart';
+
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/services/supabase_storage_service.dart';
@@ -34,54 +35,34 @@ class InitialBinding extends Bindings {
   @override
   void dependencies() {
     // Services
-    Get.put<NotificationService>(
-  NotificationService(),
-  permanent: true,
-);
+    Get.put<NotificationService>(NotificationService(), permanent: true);
 
-unawaited(
-  Get.find<NotificationService>().initialize().catchError(
-    (Object error) {
-      debugPrint('Notification initialization error: $error');
-    },
-  ),
-);
+    unawaited(
+      Get.find<NotificationService>().initialize().catchError((Object error) {
+        debugPrint('Notification initialization error: $error');
+      }),
+    );
 
     Get.putAsync<LocalStorageService>(
       () => LocalStorageService().init(),
       permanent: true,
     );
 
-    Get.put<SupabaseStorageService>(
-      SupabaseStorageService(),
-      permanent: true,
-    );
+    Get.put<SupabaseStorageService>(SupabaseStorageService(), permanent: true);
 
     // Repositories
-    Get.lazyPut<AuthRepository>(
-      () => FirebaseAuthRepository(),
-      fenix: true,
-    );
+    Get.lazyPut<AuthRepository>(() => FirebaseAuthRepository(), fenix: true);
 
     Get.lazyPut<ProductRepository>(
       () => FirestoreProductRepository(),
       fenix: true,
     );
 
-    Get.lazyPut<StoreRepository>(
-      () => FirestoreStoreRepository(),
-      fenix: true,
-    );
+    Get.lazyPut<StoreRepository>(() => FirestoreStoreRepository(), fenix: true);
 
-    Get.lazyPut<CartRepository>(
-      () => FirestoreCartRepository(),
-      fenix: true,
-    );
+    Get.lazyPut<CartRepository>(() => FirestoreCartRepository(), fenix: true);
 
-    Get.lazyPut<OrderRepository>(
-      () => FirestoreOrderRepository(),
-      fenix: true,
-    );
+    Get.lazyPut<OrderRepository>(() => FirestoreOrderRepository(), fenix: true);
 
     Get.lazyPut<CheckoutRepository>(
       () => FirestoreCheckoutRepository(),
@@ -89,19 +70,13 @@ unawaited(
     );
 
     Get.lazyPut<DeviceRepository>(
-  () => FirestoreDeviceRepository(),
-  fenix: true,
-);
+      () => FirestoreDeviceRepository(),
+      fenix: true,
+    );
     // Local Database & Connectivity
-    Get.put<SQLiteProvider>(
-      SQLiteProvider(),
-      permanent: true,
-    );
+    Get.put<SQLiteProvider>(SQLiteProvider(), permanent: true);
 
-    Get.put<ConnectivityProvider>(
-      ConnectivityProvider(),
-      permanent: true,
-    );
+    Get.put<ConnectivityProvider>(ConnectivityProvider(), permanent: true);
 
     // Cart Sync
     Get.lazyPut<CartSyncService>(
@@ -114,9 +89,6 @@ unawaited(
     );
 
     // Global Authentication Controller
-    Get.put<AuthController>(
-  AuthController(),
-  permanent: true,
-);
+    Get.put<AuthController>(AuthController(), permanent: true);
   }
 }

@@ -1,8 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/routes/app_routes.dart';
 import '../../controller/auth_controller.dart';
 
 class SellerDashboardView extends StatelessWidget {
@@ -28,11 +26,7 @@ class SellerDashboardView extends StatelessWidget {
 
     if (confirmed != true) return;
 
-    final success = await Get.find<AuthController>().signOut();
-
-    if (success) {
-      Get.offAllNamed(AppRoutes.login);
-    }
+    await Get.find<AuthController>().signOut();
   }
 
   @override
@@ -53,17 +47,11 @@ class SellerDashboardView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.storefront_rounded,
-              size: 72,
-            ),
+            const Icon(Icons.storefront_rounded, size: 72),
             const SizedBox(height: 16),
             const Text(
               'Ini Halaman Seller Dashboard',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text('Selamat datang di Rupa Banten Seller!'),

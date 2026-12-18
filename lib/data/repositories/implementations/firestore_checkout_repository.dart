@@ -1,4 +1,3 @@
-
 import '../../models/checkout_model.dart';
 import '../../providers/remote/firestore_provider.dart';
 import '../checkout_repository.dart';
@@ -6,26 +5,20 @@ import '../checkout_repository.dart';
 class FirestoreCheckoutRepository implements CheckoutRepository {
   final FirestoreProvider _provider;
 
-  FirestoreCheckoutRepository({
-    FirestoreProvider? provider,
-  }) : _provider = provider ?? FirestoreProvider();
+  FirestoreCheckoutRepository({FirestoreProvider? provider})
+    : _provider = provider ?? FirestoreProvider();
 
   static const String _collection = 'checkouts';
 
   @override
   Future<CheckoutModel?> getCheckoutById(String checkoutId) async {
-    final snapshot = await _provider
-        .document('$_collection/$checkoutId')
-        .get();
+    final snapshot = await _provider.document('$_collection/$checkoutId').get();
 
     if (!snapshot.exists || snapshot.data() == null) {
       return null;
     }
 
-    return CheckoutModel.fromJson({
-      ...snapshot.data()!,
-      'id': snapshot.id,
-    });
+    return CheckoutModel.fromJson({...snapshot.data()!, 'id': snapshot.id});
   }
 
   @override
@@ -36,10 +29,7 @@ class FirestoreCheckoutRepository implements CheckoutRepository {
         .get();
 
     return snapshot.docs.map((doc) {
-      return CheckoutModel.fromJson({
-        ...doc.data(),
-        'id': doc.id,
-      });
+      return CheckoutModel.fromJson({...doc.data(), 'id': doc.id});
     }).toList();
   }
 
@@ -55,9 +45,7 @@ class FirestoreCheckoutRepository implements CheckoutRepository {
     required String checkoutId,
     required String paymentStatus,
   }) async {
-    await _provider
-        .document('$_collection/$checkoutId')
-        .update({
+    await _provider.document('$_collection/$checkoutId').update({
       'paymentStatus': paymentStatus,
       'updatedAt': DateTime.now().toIso8601String(),
     });
