@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
 
 import '../bindings/seller_dashboard_binding.dart';
+import '../bindings/seller_store_form_binding.dart';
 import '../../presentation/views/splash/splash_view.dart';
 import '../../presentation/views/login/login_view.dart';
 import '../../presentation/views/register/register_view.dart';
 import '../../presentation/views/dummy/dummy_page.dart';
 import '../../presentation/views/seller/seller_dashboard_view.dart';
+import '../../presentation/views/seller/seller_store_form_view.dart';
 import 'app_routes.dart';
 
 abstract final class AppPages {
@@ -30,6 +32,11 @@ abstract final class AppPages {
       name: AppRoutes.sellerDashboard,
       page: () => const SellerDashboardView(),
       binding: SellerDashboardBinding(),
+    ),
+     GetPage(
+      name: AppRoutes.sellerStoreForm,
+      page: () => const SellerStoreFormView(),
+      binding: SellerStoreFormBinding(),
     ),
   ];
 }
