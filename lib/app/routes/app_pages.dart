@@ -33,7 +33,7 @@ abstract final class AppPages {
       page: () => const SellerDashboardView(),
       binding: SellerDashboardBinding(),
     ),
-     GetPage(
+    GetPage(
       name: AppRoutes.sellerStoreForm,
       page: () => const SellerStoreFormView(),
       binding: SellerStoreFormBinding(),
