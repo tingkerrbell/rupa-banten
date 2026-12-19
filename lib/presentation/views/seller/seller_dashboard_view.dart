@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../controller/auth_controller.dart';
 import '../../controller/seller_dashboard_controller.dart';
@@ -8,10 +9,16 @@ import 'widgets/quick_action_button.dart';
 import 'widgets/recent_order_tile.dart';
 import 'widgets/summary_card.dart';
 
-/// Halaman Seller Dashboard.
-///
-/// Murni tampilan: semua data dan state berasal dari
-/// [SellerDashboardController]. View tidak mengakses Firestore/Supabase.
+/// Membuka form toko. Bila toko berhasil disimpan (hasil true), dashboard
+/// dimuat ulang agar data terbaru tampil.
+Future<void> _openStoreForm(SellerDashboardController controller) async {
+  final saved = await Get.toNamed<bool>(AppRoutes.sellerStoreForm);
+
+  if (saved == true) {
+    await controller.refreshDashboard();
+  }
+}
+
 class SellerDashboardView extends StatelessWidget {
   const SellerDashboardView({super.key});
 
@@ -191,9 +198,7 @@ class _MessageState extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
 // State: belum punya toko
-// ---------------------------------------------------------------------------
 
 class _NoStoreState extends StatelessWidget {
   const _NoStoreState({required this.controller});
@@ -235,11 +240,12 @@ class _NoStoreState extends StatelessWidget {
                 ?.copyWith(fontSize: 14, color: AppColors.mutedBrown),
           ),
           const SizedBox(height: 24),
-          // Halaman pembuatan toko belum ada (Store Management menyusul),
-          // sehingga aksi ini nonaktif dan tampil "Segera hadir".
-          const QuickActionButton(
+
+          QuickActionButton(
             icon: Icons.add_business_outlined,
             title: 'Buat Toko',
+            subtitle: 'Isi nama dan alamat toko Anda',
+            onTap: () => _openStoreForm(controller),
           ),
         ],
       ),
@@ -285,18 +291,17 @@ class _ReadyState extends StatelessWidget {
           const SizedBox(height: 24),
           const _SectionTitle('Aksi Cepat'),
           const SizedBox(height: 12),
-          // Halaman tujuan belum ada: onTap tidak diisi -> nonaktif.
-          // Isi onTap dengan navigasi saat rutenya tersedia.
           const QuickActionButton(
             icon: Icons.add_box_outlined,
             title: 'Tambah Produk',
             subtitle: 'Tambahkan produk baru ke toko',
           ),
           const SizedBox(height: 8),
-          const QuickActionButton(
+          QuickActionButton(
             icon: Icons.storefront_outlined,
             title: 'Kelola Toko',
             subtitle: 'Ubah informasi toko',
+            onTap: () => _openStoreForm(controller),
           ),
           const SizedBox(height: 8),
           const QuickActionButton(
