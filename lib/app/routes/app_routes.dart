@@ -10,6 +10,9 @@ abstract final class AppRoutes {
   static const checkout = '/checkout';
   static const orders = '/orders';
   static const profile = '/profile';
+  static const stores = '/stores';
+  static const storeDetail = '/store-detail';
+  static const orderDetail = '/order-detail';
 
   // Seller navigation
   static const sellerDashboard = '/seller-dashboard';

@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart'; // untuk Timestamp
+
 class OrderItemModel {
   final String productId;
   final String productName;
@@ -65,20 +67,20 @@ class OrderModel {
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
     return OrderModel(
-      checkoutId: json['checkoutId'] as String,
-      id: json['id'] as String,
-      buyerId: json['buyerId'] as String,
-      sellerId: json['sellerId'] as String,
-      storeId: json['storeId'] as String,
+      checkoutId: json['checkoutId'] as String? ?? '',
+      id: json['id'] as String? ?? '',
+      buyerId: json['buyerId'] as String? ?? '',
+      sellerId: json['sellerId'] as String? ?? '',
+      storeId: json['storeId'] as String? ?? '',
       items: (json['items'] as List<dynamic>? ?? [])
           .map(
             (item) =>
                 OrderItemModel.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList(),
-      subtotal: json['subtotal'] as num,
-      total: json['total'] as num,
-      shippingAddress: json['shippingAddress'] as String,
+      subtotal: json['subtotal'] as num? ?? 0,
+      total: json['total'] as num? ?? 0,
+      shippingAddress: json['shippingAddress'] as String? ?? '',
       status: json['status'] as String? ?? 'pending',
       createdAt: _parseDate(json['createdAt']),
       updatedAt: _parseDate(json['updatedAt']),
@@ -87,6 +89,7 @@ class OrderModel {
 
   Map<String, dynamic> toJson() {
     return {
+      'checkoutId': checkoutId,
       'id': id,
       'buyerId': buyerId,
       'sellerId': sellerId,
@@ -103,6 +106,7 @@ class OrderModel {
 
   static DateTime? _parseDate(dynamic value) {
     if (value == null) return null;
+    if (value is Timestamp) return value.toDate();
     if (value is DateTime) return value;
     if (value is String) return DateTime.tryParse(value);
     return null;

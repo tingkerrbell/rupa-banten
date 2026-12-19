@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../app/routes/app_routes.dart';
+import '../../../core/widgets/app_network_image.dart';
+import '../controllers/store_controller.dart';
+import '../../catalog/widgets/catalog_bottom_nav.dart';
+
+class StoreListView extends GetView<StoreListController> {
+  const StoreListView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAF7F0),
+      appBar: AppBar(
+        title: const Text('Toko UMKM'),
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFFFAF7F0),
+      ),
+      bottomNavigationBar: const CatalogBottomNav(selectedIndex: 1),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (controller.error.value.isNotEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(controller.error.value),
+                TextButton(
+                  onPressed: controller.load,
+                  child: const Text('Coba lagi'),
+                ),
+              ],
+            ),
+          );
+        }
+
+        if (controller.stores.isEmpty) {
+          return const Center(child: Text('Belum ada toko.'));
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: controller.stores.length,
+          itemBuilder: (_, i) {
+            final s = controller.stores[i];
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => Get.toNamed(
+                  AppRoutes.storeDetail,
+                  arguments: s.id,
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: AppNetworkImage(
+                        url: s.imageUrl,
+                        width: 72,
+                        height: 72,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF3D302A),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            s.address,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                      color: Color(0xFF68483A),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
+}
