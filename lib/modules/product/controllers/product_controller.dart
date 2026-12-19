@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../core/services/cart_sync_service.dart';
 import '../../../data/models/cart_model.dart';
@@ -9,6 +10,7 @@ import '../../../data/providers/local/sqlite_provider.dart';
 import '../../../data/repositories/product_repository.dart';
 import '../../../data/repositories/store_repository.dart';
 import '../../../presentation/controller/auth_controller.dart';
+import '../../cart/controllers/cart_controller.dart';
 
 class ProductController extends GetxController {
   final _productRepo = Get.find<ProductRepository>();
@@ -60,33 +62,46 @@ class ProductController extends GetxController {
     if (quantity.value > 1) quantity.value--;
   }
 
-  Future<void> tambahKeKeranjang() async {
+    Future<void> tambahKeKeranjang() async {
     final p = product.value;
     final user = _auth.currentUser.value;
     if (p == null || user == null) return;
 
-    // Jumlah di keranjang + jumlah baru tidak boleh melebihi stok
-    final items = await _sqlite.getCartItems(user.uid);
-    final sudahAda = items
-        .where((i) => i.productId == p.id)
-        .fold<int>(0, (sum, i) => sum + i.quantity);
-    if (sudahAda + quantity.value > p.stock) {
-      Get.snackbar(
-        'Stok tidak cukup',
-        'Di keranjang sudah ada $sudahAda, stok tersedia ${p.stock}.',
-      );
-      return;
-    }
+    try {
+      // Jumlah di keranjang + jumlah baru tidak boleh melebihi stok
+      final items = await _sqlite.getCartItems(user.uid);
+      final sudahAda = items
+          .where((i) => i.productId == p.id)
+          .fold<int>(0, (sum, i) => sum + i.quantity);
+      if (sudahAda + quantity.value > p.stock) {
+        Get.snackbar(
+          'Stok tidak cukup',
+          'Di keranjang sudah ada $sudahAda, stok tersedia ${p.stock}.',
+        );
+        return;
+      }
 
-    await _sqlite.addCartItem(
-      buyerId: user.uid,
-      item: CartItemModel(
-        productId: p.id,
-        storeId: p.storeId,
-        quantity: quantity.value,
-      ),
-    );
-    unawaited(Get.find<CartSyncService>().syncCart(user.uid));
-    Get.snackbar('Berhasil', 'Ditambahkan ke keranjang.');
+      await _sqlite.addCartItem(
+        buyerId: user.uid,
+        item: CartItemModel(
+          productId: p.id,
+          storeId: p.storeId,
+          quantity: quantity.value,
+        ),
+      );
+
+      if (Get.isRegistered<CartController>()) {
+        await Get.find<CartController>().load(silent: true);
+      }
+
+      if (Get.isRegistered<CartSyncService>()) {
+        unawaited(Get.find<CartSyncService>().syncCart(user.uid));
+      }
+
+      Get.snackbar('Berhasil', 'Ditambahkan ke keranjang.');
+    } catch (e, st) {
+      debugPrint('CART ADD ERROR: $e\n$st');
+      Get.snackbar('Gagal', 'Tidak bisa menambahkan ke keranjang.');
+    }
   }
 }
