@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../bindings/seller_dashboard_binding.dart';
 import '../../presentation/views/splash/splash_view.dart';
 import '../../presentation/views/login/login_view.dart';
 import '../../presentation/views/register/register_view.dart';
@@ -28,6 +29,7 @@ abstract final class AppPages {
     GetPage(
       name: AppRoutes.sellerDashboard,
       page: () => const SellerDashboardView(),
+      binding: SellerDashboardBinding(),
     ),
   ];
 }
