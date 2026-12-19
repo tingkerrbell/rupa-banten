@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
 import '../../controller/auth_controller.dart';
+import '../../../core/theme/app_text_style.dart'; // hitung path dari tiap file
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -62,20 +63,21 @@ class _LoginViewState extends State<LoginView> {
                 children: [
                   const Icon(Icons.storefront_rounded, size: 72),
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     'Selamat Datang!',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                    style: titleStyle(size: 30)
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Masuk ke akun Rupa Banten kamu.',
                     textAlign: TextAlign.center,
+                    style: bodyStyle(size: 14, w: FontWeight.w500),
                   ),
                   const SizedBox(height: 36),
-                  const Text(
+                  Text(
                     'Email',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: bodyStyle(size: 14, w: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
                   TextField(
