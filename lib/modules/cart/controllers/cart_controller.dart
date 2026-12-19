@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../core/services/cart_sync_service.dart';
 import '../../../data/models/cart_model.dart';
@@ -28,7 +29,7 @@ class CartController extends GetxController {
   final isLoading = true.obs;
   final error = ''.obs;
 
-  String get _uid => _auth.currentUser.value!.uid;
+  String? get _uid => _auth.currentUser.value?.uid;
 
   num get total => lines.fold<num>(0, (sum, l) => sum + l.subtotal);
 
@@ -40,22 +41,31 @@ class CartController extends GetxController {
 
   // silent = true: tidak menampilkan loading (dipakai setelah ubah/hapus)
   Future<void> load({bool silent = false}) async {
+    final uid = _uid;
+    if (uid == null) {
+      lines.clear();
+      isLoading.value = false;
+      return;
+    }
     if (!silent) isLoading.value = true;
     error.value = '';
     try {
-      final items = await _sqlite.getCartItems(_uid);
+      final items = await _sqlite.getCartItems(uid);
       final result = <CartLine>[];
       for (final item in items) {
         result.add(CartLine(item, await _productRepo.getProductById(item.productId)));
       }
       lines.assignAll(result);
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('CART ERROR: $e\n$st');
       error.value = 'Gagal memuat keranjang.';
     }
     isLoading.value = false;
   }
 
   Future<void> ubahJumlah(CartLine line, int jumlahBaru) async {
+    final uid = _uid;
+    if (uid == null) return;
     final stok = line.product?.stock ?? 0;
     if (jumlahBaru < 1) return;
     if (jumlahBaru > stok) {
@@ -63,17 +73,19 @@ class CartController extends GetxController {
       return;
     }
     await _sqlite.updateCartItemQuantity(
-      buyerId: _uid,
+      buyerId: uid,
       productId: line.item.productId,
       quantity: jumlahBaru,
     );
-    unawaited(Get.find<CartSyncService>().syncCart(_uid));
+    unawaited(Get.find<CartSyncService>().syncCart(uid));
     await load(silent: true);
   }
 
   Future<void> hapus(CartLine line) async {
-    await _sqlite.removeCartItem(buyerId: _uid, productId: line.item.productId);
-    unawaited(Get.find<CartSyncService>().syncCart(_uid));
+    final uid = _uid;
+    if (uid == null) return;
+    await _sqlite.removeCartItem(buyerId: uid, productId: line.item.productId);
+    unawaited(Get.find<CartSyncService>().syncCart(uid));
     await load(silent: true);
   }
 }

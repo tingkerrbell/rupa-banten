@@ -18,7 +18,7 @@ class CatalogBottomNav extends StatelessWidget {
     final orders = Get.find<OrdersController>();
 
     return Obx(() {
-      final count = cart.lines.length; // jumlah jenis produk
+      final count = cart.lines.fold<int>(0, (sum, l) => sum + l.item.quantity); // jumlah jenis produk
        final activeOrders = orders.orders
             .where((o) => o.status != 'completed' && o.status != 'cancelled')
             .length;

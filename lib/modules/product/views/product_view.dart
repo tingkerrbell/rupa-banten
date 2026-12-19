@@ -17,7 +17,9 @@ class ProductView extends GetView<ProductController> {
         title: const Text('Detail Produk'),
         actions: [
           Obx(() {
-            final count = Get.find<CartController>().lines.length;
+            final count = Get.find<CartController>()
+              .lines
+              .fold<int>(0, (sum, l) => sum + l.item.quantity);
             return IconButton(
               onPressed: () => Get.toNamed(AppRoutes.cart),
               icon: Badge.count(
