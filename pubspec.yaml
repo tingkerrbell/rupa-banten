@@ -46,6 +46,7 @@ dependencies:
   supabase_flutter: ^2.18.5
   firebase_messaging: ^17.2.0
   google_fonts: ^9.0.0
+  geolocator: ^14.0.1
 
 dev_dependencies:
   flutter_test:

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../controller/seller_store_form_controller.dart';
 import 'utils/store_form_validator.dart';
+import 'utils/store_location_helper.dart';
 
 /// [SellerStoreFormController]. Halaman ini harus dibuka bersama
 /// SellerStoreFormBinding, mis.:
@@ -255,6 +256,8 @@ class _FormBody extends StatelessWidget {
                   maxLines: 3,
                 ),
                 const SizedBox(height: 16),
+                _LocationField(controller: controller),
+                const SizedBox(height: 16),
                 _StoreTextField(
                   label: 'Deskripsi (opsional)',
                   hint: 'Ceritakan singkat tentang toko dan produk Anda',
@@ -450,5 +453,176 @@ class _SaveErrorBanner extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _LocationField extends StatelessWidget {
+  const _LocationField({required this.controller});
+
+  final SellerStoreFormController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Obx(() {
+      final saving = controller.isSaving.value;
+      final locating = controller.isLocating.value;
+      final lat = controller.latitude.value;
+      final lng = controller.longitude.value;
+      final label = controller.locationLabel.value;
+      final error = controller.locationError.value;
+      final hasCoords = lat != null && lng != null;
+      final hasAnyLocation = hasCoords || (label != null && label.isNotEmpty);
+      final disabled = saving || locating;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Lokasi Toko (GPS)',
+            style: textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.charcoal,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Ambil koordinat GPS perangkat, lalu pilih wilayah di Banten. '
+            'Lokasi tampil bersama alamat toko.',
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              color: AppColors.mutedBrown,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (hasCoords)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 18,
+                    color: AppColors.heritageBrown,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Koordinat: ${StoreLocationHelper.formatCoord(lat)}, '
+                      '${StoreLocationHelper.formatCoord(lng)}',
+                      style: textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: AppColors.charcoal,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final area in StoreLocationHelper.bantenAreas)
+                ChoiceChip(
+                  label: Text(area),
+                  selected: label == area,
+                  onSelected: disabled
+                      ? null
+                      : (_) => controller.onLocationLabelChanged(area),
+                  showCheckmark: true,
+                  checkmarkColor: AppColors.softWhite,
+                  backgroundColor: AppColors.softWhite,
+                  selectedColor: AppColors.heritageBrown,
+                  side: const BorderSide(color: AppColors.borderSand),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  labelStyle: textTheme.bodyMedium?.copyWith(
+                    fontSize: 14,
+                    color: label == area
+                        ? AppColors.softWhite
+                        : AppColors.charcoal,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: disabled ? null : controller.pickLocation,
+                  icon: locating
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.heritageBrown,
+                          ),
+                        )
+                      : const Icon(Icons.my_location_outlined),
+                  label: Text(
+                    locating
+                        ? 'Mengambil lokasi…'
+                        : (hasCoords ? 'Perbarui Lokasi' : 'Ambil Lokasi'),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.heritageBrown,
+                    side: const BorderSide(color: AppColors.borderSand),
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              if (hasAnyLocation) ...[
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: disabled ? null : controller.clearLocation,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    side: const BorderSide(color: AppColors.error),
+                    minimumSize: const Size(48, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text('Hapus'),
+                ),
+              ],
+            ],
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 16,
+                    color: AppColors.error,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      error,
+                      style: textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    });
   }
 }

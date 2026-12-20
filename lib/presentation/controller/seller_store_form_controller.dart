@@ -7,6 +7,8 @@ import '../../data/models/store_model.dart';
 import '../../data/providers/local/connectivity_plus.dart';
 import '../../data/repositories/store_repository.dart';
 import '../views/seller/utils/store_form_validator.dart';
+import '../views/seller/utils/store_location_helper.dart';
+import '../views/seller/utils/store_location_service.dart';
 import 'auth_controller.dart';
 
 /// Kondisi pemuatan awal form toko.
@@ -31,20 +33,19 @@ enum StoreSaveResult {
 }
 
 /// Controller form buat/kelola toko (seller), tahap 1: tanpa gambar.
-///
-/// Hanya memakai [StoreRepository]; tidak memanggil Firestore/Supabase
-/// secara langsung. ID toko = UID seller (satu toko per seller).
 class SellerStoreFormController extends GetxController {
   SellerStoreFormController({
     StoreRepository? storeRepository,
     String? Function()? currentUidResolver,
     Future<bool> Function()? connectivityChecker,
     DateTime Function()? clock,
+    StoreLocationService? locationService,
   }) : _storeRepository = storeRepository ?? Get.find<StoreRepository>(),
        _currentUidResolver = currentUidResolver ?? _defaultUidResolver,
        _connectivityChecker =
            connectivityChecker ?? _defaultConnectivityChecker,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _locationService = locationService ?? const StoreLocationService();
 
   static const Duration saveTimeout = Duration(seconds: 20);
 
@@ -63,6 +64,7 @@ class SellerStoreFormController extends GetxController {
   final String? Function() _currentUidResolver;
   final Future<bool> Function() _connectivityChecker;
   final DateTime Function() _clock;
+  final StoreLocationService _locationService;
 
   static String? _defaultUidResolver() {
     return Get.find<AuthController>().currentUser.value?.uid;
@@ -88,10 +90,19 @@ class SellerStoreFormController extends GetxController {
   final RxnString addressError = RxnString();
   final RxnString descriptionError = RxnString();
   final RxnString saveError = RxnString();
+  final RxBool isLocating = false.obs;
+  final Rxn<double> latitude = Rxn<double>();
+  final Rxn<double> longitude = Rxn<double>();
+  final RxnString locationLabel = RxnString();
+  final RxnString locationError = RxnString();
 
   /// Toko yang tersimpan saat ini (null = mode buat).
   StoreModel? _original;
   String? _uid;
+  String? _originalBaseAddress;
+  String? _originalLocationLabel;
+  double? _originalLatitude;
+  double? _originalLongitude;
 
   bool _isLoading = false;
   bool _isSubmitting = false;
@@ -101,9 +112,13 @@ class SellerStoreFormController extends GetxController {
 
   /// True bila isi form berbeda dari data tersimpan (atau, pada mode buat,
   /// bila ada isian). Dipakai untuk konfirmasi saat keluar.
+  bool get hasLocation =>
+      (locationLabel.value != null && locationLabel.value!.isNotEmpty) ||
+      (latitude.value != null && longitude.value != null);
+
   bool get hasUnsavedChanges {
     final name = StoreFormValidator.normalizeSingleLine(nameController.text);
-    final address = StoreFormValidator.normalizeSingleLine(
+    final baseAddress = StoreFormValidator.normalizeSingleLine(
       addressController.text,
     );
     final description = StoreFormValidator.normalizeDescription(
@@ -112,13 +127,47 @@ class SellerStoreFormController extends GetxController {
 
     final original = _original;
     if (original == null) {
-      return name.isNotEmpty || address.isNotEmpty || description != null;
+      return name.isNotEmpty ||
+          baseAddress.isNotEmpty ||
+          description != null ||
+          hasLocation;
     }
 
+    final originalBase =
+        _originalBaseAddress ??
+        StoreFormValidator.normalizeSingleLine(original.address);
+
     return name != StoreFormValidator.normalizeSingleLine(original.name) ||
-        address != StoreFormValidator.normalizeSingleLine(original.address) ||
+        baseAddress != originalBase ||
         description !=
-            StoreFormValidator.normalizeDescription(original.description);
+            StoreFormValidator.normalizeDescription(original.description) ||
+        !_sameLocation();
+  }
+
+  bool _sameLocation() {
+    final currentLabel = locationLabel.value;
+    final currentLat = latitude.value;
+    final currentLng = longitude.value;
+
+    if (currentLabel != _originalLocationLabel) return false;
+
+    if ((currentLat == null) != (_originalLatitude == null)) return false;
+    if ((currentLng == null) != (_originalLongitude == null)) return false;
+
+    if (currentLat != null && _originalLatitude != null) {
+      if (StoreLocationHelper.formatCoord(currentLat) !=
+          StoreLocationHelper.formatCoord(_originalLatitude!)) {
+        return false;
+      }
+    }
+    if (currentLng != null && _originalLongitude != null) {
+      if (StoreLocationHelper.formatCoord(currentLng) !=
+          StoreLocationHelper.formatCoord(_originalLongitude!)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   @override
@@ -182,14 +231,26 @@ class SellerStoreFormController extends GetxController {
   }
 
   void _fillForm(StoreModel store) {
+    final parsed = StoreLocationHelper.parse(store.address);
+
     nameController.text = store.name;
-    addressController.text = store.address;
+    addressController.text = parsed.baseAddress;
     descriptionController.text = store.description ?? '';
+
+    _originalBaseAddress = StoreFormValidator.normalizeSingleLine(
+      parsed.baseAddress,
+    );
+    _originalLocationLabel = parsed.label;
+    _originalLatitude = parsed.latitude;
+    _originalLongitude = parsed.longitude;
+
+    locationLabel.value = parsed.label;
+    latitude.value = parsed.latitude;
+    longitude.value = parsed.longitude;
+    locationError.value = null;
   }
 
-  // -------------------------------------------------------------------------
   // Perubahan input
-  // -------------------------------------------------------------------------
 
   void onNameChanged(String _) {
     nameError.value = null;
@@ -206,9 +267,41 @@ class SellerStoreFormController extends GetxController {
     saveError.value = null;
   }
 
-  // -------------------------------------------------------------------------
+  Future<void> pickLocation() async {
+    if (isSaving.value || isLocating.value) return;
+
+    locationError.value = null;
+    isLocating.value = true;
+
+    try {
+      final result = await _locationService.getCurrentLocation();
+      if (isClosed) return;
+
+      latitude.value = result.latitude;
+      longitude.value = result.longitude;
+      saveError.value = null;
+    } on StoreLocationException catch (e) {
+      if (!isClosed) locationError.value = e.message;
+    } finally {
+      if (!isClosed) isLocating.value = false;
+    }
+  }
+
+  void onLocationLabelChanged(String? value) {
+    locationLabel.value = value;
+    locationError.value = null;
+    saveError.value = null;
+  }
+
+  void clearLocation() {
+    latitude.value = null;
+    longitude.value = null;
+    locationLabel.value = null;
+    locationError.value = null;
+    saveError.value = null;
+  }
+
   // Menyimpan
-  // -------------------------------------------------------------------------
 
   Future<StoreSaveResult> submit() async {
     if (_isSubmitting || status.value != StoreFormStatus.ready) {
@@ -234,8 +327,14 @@ class SellerStoreFormController extends GetxController {
       }
 
       final name = StoreFormValidator.normalizeSingleLine(nameController.text);
-      final address = StoreFormValidator.normalizeSingleLine(
+      final baseAddress = StoreFormValidator.normalizeSingleLine(
         addressController.text,
+      );
+      final address = StoreLocationHelper.composeAddress(
+        baseAddress: baseAddress,
+        label: locationLabel.value,
+        latitude: latitude.value,
+        longitude: longitude.value,
       );
       final description = StoreFormValidator.normalizeDescription(
         descriptionController.text,
@@ -270,6 +369,10 @@ class SellerStoreFormController extends GetxController {
         await _storeRepository.createStore(store).timeout(saveTimeout);
 
         _original = store;
+        _originalBaseAddress = baseAddress;
+        _originalLocationLabel = locationLabel.value;
+        _originalLatitude = latitude.value;
+        _originalLongitude = longitude.value;
         isEditMode.value = true;
         return StoreSaveResult.success;
       }
@@ -293,6 +396,10 @@ class SellerStoreFormController extends GetxController {
       await _storeRepository.updateStore(updated).timeout(saveTimeout);
 
       _original = updated;
+      _originalBaseAddress = baseAddress;
+      _originalLocationLabel = locationLabel.value;
+      _originalLatitude = latitude.value;
+      _originalLongitude = longitude.value;
       return StoreSaveResult.success;
     } on TimeoutException catch (e) {
       debugPrint('Seller store form: simpan timeout: $e');
@@ -319,9 +426,37 @@ class SellerStoreFormController extends GetxController {
       descriptionController.text,
     );
 
+    final lat = latitude.value;
+    final lng = longitude.value;
+    final label = locationLabel.value;
+
+    if ((lat != null || lng != null) && (label == null || label.isEmpty)) {
+      locationError.value = 'Pilih wilayah lokasi dari daftar.';
+    } else {
+      locationError.value = null;
+    }
+
+    if (addressError.value == null && label != null && label.isNotEmpty) {
+      final base = StoreFormValidator.normalizeSingleLine(
+        addressController.text,
+      );
+      final composed = StoreLocationHelper.composeAddress(
+        baseAddress: base,
+        label: label,
+        latitude: lat,
+        longitude: lng,
+      );
+      if (composed.runes.length > StoreFormValidator.addressMaxLength) {
+        addressError.value =
+            'Alamat dan lokasi melebihi ${StoreFormValidator.addressMaxLength} '
+            'karakter. Persingkat alamat.';
+      }
+    }
+
     return nameError.value == null &&
         addressError.value == null &&
-        descriptionError.value == null;
+        descriptionError.value == null &&
+        locationError.value == null;
   }
 
   /// Jika koneksi tidak bisa ditentukan, biarkan penulisan dicoba.
