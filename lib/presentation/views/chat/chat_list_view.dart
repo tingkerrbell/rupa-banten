@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../data/models/chat_model.dart';
 import '../../controller/chat_list_controller.dart';
 import 'widgets/chat_tile.dart';
 
