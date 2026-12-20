@@ -1,15 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../../../core/services/location_service.dart';
+import '../../../core/utils/store_dummy_location.dart';
 import '../../../data/models/product_model.dart';
 import '../../../data/models/store_model.dart';
 import '../../../data/repositories/product_repository.dart';
 import '../../../data/repositories/store_repository.dart';
 
-// Daftar semua toko aktif
+// Daftar semua toko aktif, diurutkan dari yang terdekat
 class StoreListController extends GetxController {
   final _repo = Get.find<StoreRepository>();
+  final _loc = LocationService();
 
   final stores = <StoreModel>[].obs;
+  final userLoc = Rxn<UserLocation>();
+  final distances = <String, double>{}.obs; // storeId -> km
   final isLoading = true.obs;
   final error = ''.obs;
 
@@ -25,10 +31,30 @@ class StoreListController extends GetxController {
     try {
       final result = await _repo.getStores();
       stores.assignAll(result.where((s) => s.isActive));
-    } catch (_) {
+      await urutkanByJarak();
+    } catch (e, st) {
+      debugPrint('STORES ERROR: $e\n$st');
       error.value = 'Gagal memuat toko.';
     }
     isLoading.value = false;
+  }
+
+    Future<void> urutkanByJarak() async {
+    final me = await _loc.getLocation();
+    userLoc.value = me;
+    debugPrint('STORE USER LOC: ${me.lat}, ${me.lng} (real: ${me.isReal})');
+
+    final d = <String, double>{};
+    for (final s in stores) {
+      final c = coordsFor(s.name);
+      debugPrint('STORE "${s.name}" -> coords: $c');
+      if (c != null) d[s.id] = _loc.distanceKm(me, c[0], c[1]);
+    }
+    distances.assignAll(d);
+
+    stores.sort((a, b) =>
+        (d[a.id] ?? double.infinity).compareTo(d[b.id] ?? double.infinity));
+    stores.refresh();
   }
 }
 
