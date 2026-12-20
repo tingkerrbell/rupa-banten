@@ -17,6 +17,9 @@ abstract final class AppRoutes {
   // Seller navigation
   static const sellerDashboard = '/seller-dashboard';
   static const sellerStoreForm = '/seller-store-form';
+  static const sellerProducts = '/seller-products';
+  static const sellerProductForm = '/seller-product-form';
+  static const sellerOrders = '/seller-orders';
 
   // Role-based destination
   static String homeForRole(String? role) {
