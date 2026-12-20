@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text_style.dart';
 import '../../controller/auth_controller.dart';
 
 class RegisterView extends StatefulWidget {
@@ -13,11 +15,9 @@ class RegisterView extends StatefulWidget {
 
 class _RegisterViewState extends State<RegisterView> {
   final AuthController _authController = Get.find<AuthController>();
-
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-
   final RxBool _obscurePassword = true.obs;
 
   String _selectedRole = 'buyer';
@@ -32,6 +32,8 @@ class _RegisterViewState extends State<RegisterView> {
         'Perhatian',
         'Semua field wajib diisi.',
         snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.heritageBrown,
+        colorText: AppColors.softWhite,
       );
       return;
     }
@@ -41,6 +43,8 @@ class _RegisterViewState extends State<RegisterView> {
         'Perhatian',
         'Password minimal 6 karakter.',
         snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.heritageBrown,
+        colorText: AppColors.softWhite,
       );
       return;
     }
@@ -59,6 +63,11 @@ class _RegisterViewState extends State<RegisterView> {
     }
   }
 
+  Widget _fieldLabel(String label) => Padding(
+    padding: const EdgeInsets.only(bottom: 7),
+    child: Text(label, style: bodyStyle(size: 13, w: FontWeight.w700, c: AppColors.charcoal)),
+  );
+
   Widget _buildRoleOption({
     required String role,
     required String title,
@@ -68,57 +77,47 @@ class _RegisterViewState extends State<RegisterView> {
     final isSelected = _selectedRole == role;
 
     return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedRole = role;
-        });
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
+      onTap: () => setState(() => _selectedRole = role),
+      borderRadius: BorderRadius.circular(15),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? const Color(0xFFFFF8F1) : AppColors.softWhite,
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: isSelected
-                ? Theme.of(context).colorScheme.primary
-                : Colors.grey.shade400,
-            width: isSelected ? 2 : 1,
+            color: isSelected ? AppColors.heritageBrown : AppColors.borderSand,
+            width: isSelected ? 1.5 : 1,
           ),
-          color: isSelected
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08)
-              : null,
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 30,
-              color: isSelected
-                  ? Theme.of(context).colorScheme.primary
-                  : Colors.grey,
+            Container(
+              width: 43,
+              height: 43,
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.warmSand : const Color(0xFFF7F3EF),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppColors.heritageBrown, size: 21),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 13),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  Text(title, style: bodyStyle(size: 14, w: FontWeight.w800, c: AppColors.charcoal)),
+                  const SizedBox(height: 3),
+                  Text(description, style: bodyStyle(size: 11, c: AppColors.mutedBrown, h: 1.35)),
                 ],
               ),
             ),
-            if (isSelected)
-              Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+            const SizedBox(width: 8),
+            Icon(
+              isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              color: isSelected ? AppColors.heritageBrown : AppColors.borderSand,
+              size: 21,
+            ),
           ],
         ),
       ),
@@ -136,137 +135,123 @@ class _RegisterViewState extends State<RegisterView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Akun')),
+      backgroundColor: AppColors.softWhite,
+      appBar: AppBar(
+        title: Text('Daftar Akun', style: titleStyle(size: 20, c: AppColors.heritageBrown)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Get.back(),
+        ),
+      ),
       body: SafeArea(
+        top: false,
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 22),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(maxWidth: 430),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.storefront_rounded, size: 64),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Bergabung dengan Rupa Banten',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  Center(
+                    child: Image.asset(
+                      'assets/images/rupa_banten_logo.webp',
+                      width: 102,
+                      height: 102,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
+                    'Bergabung dengan\nRupa Banten',
+                    textAlign: TextAlign.center,
+                    style: titleStyle(size: 26, c: AppColors.heritageBrown, w: FontWeight.w700, h: 1.12),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
                     'Buat akun untuk mulai menjelajahi produk lokal Banten.',
                     textAlign: TextAlign.center,
+                    style: bodyStyle(size: 12, c: AppColors.mutedBrown, h: 1.45),
                   ),
-                  const SizedBox(height: 32),
-
-                  const Text(
-                    'Nama Lengkap',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 27),
+                  _fieldLabel('Nama Lengkap'),
                   TextField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       hintText: 'Masukkan nama lengkap',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person_outline),
+                      prefixIcon: Icon(Icons.person_outline_rounded),
                     ),
                   ),
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    'Email',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
+                  _fieldLabel('Email'),
                   TextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       hintText: 'Masukkan email',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.email_outlined),
+                      prefixIcon: Icon(Icons.mail_outline_rounded),
                     ),
                   ),
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    'Password',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
+                  _fieldLabel('Password'),
                   Obx(
                     () => TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword.value,
+                      textInputAction: TextInputAction.done,
                       decoration: InputDecoration(
                         hintText: 'Minimal 6 karakter',
-                        border: const OutlineInputBorder(),
-                        prefixIcon: const Icon(Icons.lock_outline),
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
                         suffixIcon: IconButton(
                           onPressed: _obscurePassword.toggle,
                           icon: Icon(
                             _obscurePassword.value
-                                ? Icons.visibility_off
-                                : Icons.visibility,
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-
-                  const Text(
-                    'Daftar Sebagai',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 10),
-
+                  const SizedBox(height: 22),
+                  _fieldLabel('Daftar Sebagai'),
                   _buildRoleOption(
                     role: 'buyer',
                     title: 'Pembeli',
                     description: 'Jelajahi dan beli produk UMKM lokal Banten.',
                     icon: Icons.shopping_bag_outlined,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   _buildRoleOption(
                     role: 'seller',
                     title: 'Penjual',
                     description: 'Kelola toko dan jual produk lokal Banten.',
                     icon: Icons.storefront_outlined,
                   ),
-
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 24),
                   Obx(
                     () => ElevatedButton(
-                      onPressed: _authController.isLoading.value
-                          ? null
-                          : _register,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
+                      onPressed: _authController.isLoading.value ? null : _register,
                       child: _authController.isLoading.value
                           ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              width: 21,
+                              height: 21,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.softWhite),
                             )
                           : const Text('Daftar'),
                     ),
                   ),
-                  const SizedBox(height: 20),
-
+                  const SizedBox(height: 18),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Sudah punya akun?'),
-                      TextButton(
-                        onPressed: () {
-                          Get.offNamed(AppRoutes.login);
-                        },
-                        child: const Text('Masuk'),
+                      Text('Sudah punya akun? ', style: bodyStyle(size: 12, c: AppColors.mutedBrown)),
+                      GestureDetector(
+                        onTap: () => Get.offNamed(AppRoutes.login),
+                        child: Text('Masuk', style: bodyStyle(size: 12, w: FontWeight.w800, c: AppColors.heritageBrown)),
                       ),
                     ],
                   ),
