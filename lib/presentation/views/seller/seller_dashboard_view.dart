@@ -42,6 +42,11 @@ Future<void> _openOrders(SellerDashboardController controller) async {
   await controller.refreshDashboard();
 }
 
+Future<void> _openChats(SellerDashboardController controller) async {
+  await Get.toNamed(AppRoutes.chats);
+  await controller.refreshDashboard();
+}
+
 class SellerDashboardView extends StatelessWidget {
   const SellerDashboardView({super.key});
 
@@ -335,6 +340,13 @@ class _ReadyState extends StatelessWidget {
             title: 'Lihat Pesanan',
             subtitle: 'Proses pesanan yang masuk',
             onTap: () => _openOrders(controller),
+          ),
+          const SizedBox(height: 8),
+          QuickActionButton(
+            icon: Icons.chat_bubble_outline,
+            title: 'Pesan Pembeli',
+            subtitle: 'Balas pesan dari pembeli',
+            onTap: () => _openChats(controller),
           ),
           const SizedBox(height: 24),
           const _SectionTitle('Pesanan Terbaru'),

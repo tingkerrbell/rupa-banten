@@ -5,10 +5,14 @@ import '../bindings/seller_store_form_binding.dart';
 import '../bindings/seller_product_list_binding.dart';
 import '../bindings/seller_product_form_binding.dart';
 import '../bindings/seller_order_list_binding.dart'; 
+import '../bindings/chat_list_binding.dart';
+import '../bindings/chat_room_binding.dart';
 import '../../presentation/views/splash/splash_view.dart';
 import '../../presentation/views/login/login_view.dart';
 import '../../presentation/views/register/register_view.dart';
 import '../../presentation/views/dummy/dummy_page.dart';
+import '../../presentation/views/chat/chat_list_view.dart';
+import '../../presentation/views/chat/chat_room_view.dart';
 
 import '../../modules/cart/controllers/cart_controller.dart';
 import '../../modules/cart/views/cart_view.dart';
@@ -114,6 +118,16 @@ abstract final class AppPages {
       name: AppRoutes.sellerOrders,
       page: () => const SellerOrderListView(),
       binding: SellerOrderListBinding(),
+    ),
+        GetPage(
+      name: AppRoutes.chats,
+      page: () => const ChatListView(),
+      binding: ChatListBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.chatRoom,
+      page: () => const ChatRoomView(),
+      binding: ChatRoomBinding(),
     ),
     GetPage(
       name: AppRoutes.orders,
