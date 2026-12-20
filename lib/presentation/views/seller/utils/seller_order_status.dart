@@ -3,13 +3,6 @@ import 'dart:ui';
 import '../../../../core/theme/app_colors.dart';
 
 /// Pemetaan status pesanan untuk UI seller.
-///
-/// Firestore menyimpan kode (bahasa Inggris, mis. `pending`), sedangkan UI
-/// menampilkan label Indonesia. Pemetaan ini hanya ada di layer presentasi:
-/// OrderModel dan OrderRepository tidak diubah.
-///
-/// Sesuai Design System, status tidak boleh hanya berupa warna; widget wajib
-/// menampilkan [label] sebagai teks.
 enum SellerOrderStatus {
   pending('pending', 'Menunggu Konfirmasi'),
   processing('processing', 'Diproses'),
@@ -32,6 +25,15 @@ enum SellerOrderStatus {
   // dipakai sebagai konstanta lokal (app_colors.dart tidak diubah).
   static const Color _information = Color(0xFF56758A);
 
+  /// Status yang dapat dipilih sebagai filter daftar (urut alur pesanan).
+  static const List<SellerOrderStatus> filterOptions = [
+    SellerOrderStatus.pending,
+    SellerOrderStatus.processing,
+    SellerOrderStatus.shipped,
+    SellerOrderStatus.completed,
+    SellerOrderStatus.cancelled,
+  ];
+
   /// Mengubah kode dari Firestore menjadi status.
   /// Toleran terhadap spasi dan huruf besar/kecil; selain itu [unknown].
   static SellerOrderStatus fromCode(String? raw) {
@@ -50,6 +52,54 @@ enum SellerOrderStatus {
     return SellerOrderStatus.unknown;
   }
 
+  // Alur status
+  
+  /// Status tujuan yang sah dari status ini. Kosong bila sudah akhir atau
+  /// tidak dikenal (tidak ada aksi yang boleh ditawarkan).
+  List<SellerOrderStatus> get nextStatuses => switch (this) {
+    SellerOrderStatus.pending => const [
+      SellerOrderStatus.processing,
+      SellerOrderStatus.cancelled,
+    ],
+    SellerOrderStatus.processing => const [
+      SellerOrderStatus.shipped,
+      SellerOrderStatus.cancelled,
+    ],
+    SellerOrderStatus.shipped => const [SellerOrderStatus.completed],
+    SellerOrderStatus.completed ||
+    SellerOrderStatus.cancelled ||
+    SellerOrderStatus.unknown => const [],
+  };
+
+  /// Apakah perpindahan dari status ini ke [target] diizinkan.
+  bool canTransitionTo(SellerOrderStatus target) =>
+      nextStatuses.contains(target);
+
+  /// Status akhir (riwayat): tidak dapat diubah lagi.
+  bool get isFinal =>
+      this == SellerOrderStatus.completed ||
+      this == SellerOrderStatus.cancelled;
+
+  /// Pesanan yang masih berjalan.
+  bool get isOngoing =>
+      this == SellerOrderStatus.pending ||
+      this == SellerOrderStatus.processing ||
+      this == SellerOrderStatus.shipped;
+
+  /// Label tombol saat status ini menjadi tujuan perpindahan.
+  String get actionLabel => switch (this) {
+    SellerOrderStatus.processing => 'Proses Pesanan',
+    SellerOrderStatus.shipped => 'Tandai Dikirim',
+    SellerOrderStatus.completed => 'Tandai Selesai',
+    SellerOrderStatus.cancelled => 'Batalkan Pesanan',
+    _ => label,
+  };
+
+  /// Aksi merusak (perlu konfirmasi dan warna peringatan).
+  bool get isDestructiveAction => this == SellerOrderStatus.cancelled;
+
+  // Tampilan
+  
   /// Warna semantik utama (untuk titik penanda atau garis tepi badge).
   Color get accentColor {
     switch (this) {
