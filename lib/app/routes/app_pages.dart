@@ -2,6 +2,9 @@ import 'package:get/get.dart';
 
 import '../bindings/seller_dashboard_binding.dart';
 import '../bindings/seller_store_form_binding.dart';
+import '../bindings/seller_product_list_binding.dart';
+import '../bindings/seller_product_form_binding.dart';
+import '../bindings/seller_order_list_binding.dart'; 
 import '../../presentation/views/splash/splash_view.dart';
 import '../../presentation/views/login/login_view.dart';
 import '../../presentation/views/register/register_view.dart';
@@ -24,6 +27,9 @@ import '../../modules/product/views/product_view.dart';
 
 import '../../presentation/views/seller/seller_dashboard_view.dart';
 import '../../presentation/views/seller/seller_store_form_view.dart';
+import '../../presentation/views/seller/seller_product_list_view.dart';
+import '../../presentation/views/seller/seller_product_form_view.dart';
+import '../../presentation/views/seller/seller_order_list_view.dart';
 
 import 'app_routes.dart';
 
@@ -93,6 +99,21 @@ abstract final class AppPages {
       name: AppRoutes.sellerStoreForm,
       page: () => const SellerStoreFormView(),
       binding: SellerStoreFormBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.sellerProducts,
+      page: () => const SellerProductListView(),
+      binding: SellerProductListBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.sellerProductForm,
+      page: () => const SellerProductFormView(),
+      binding: SellerProductFormBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.sellerOrders,
+      page: () => const SellerOrderListView(),
+      binding: SellerOrderListBinding(),
     ),
     GetPage(
       name: AppRoutes.orders,

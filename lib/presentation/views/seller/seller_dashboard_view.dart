@@ -19,16 +19,33 @@ Future<void> _openStoreForm(SellerDashboardController controller) async {
   }
 }
 
+/// Membuka form tambah produk. Dashboard dimuat ulang bila produk tersimpan.
+Future<void> _openProductForm(SellerDashboardController controller) async {
+  final saved = await Get.toNamed<bool>(AppRoutes.sellerProductForm);
+
+  if (saved == true) {
+    await controller.refreshDashboard();
+  }
+}
+
+/// Membuka daftar produk. Dashboard selalu dimuat ulang saat kembali,
+/// karena jumlah produk bisa berubah (tambah/hapus) di sana.
+Future<void> _openProducts(SellerDashboardController controller) async {
+  await Get.toNamed(AppRoutes.sellerProducts);
+  await controller.refreshDashboard();
+}
+
+/// Membuka daftar pesanan. Dashboard dimuat ulang saat kembali, karena
+/// jumlah pesanan menunggu konfirmasi bisa berubah di sana.
+Future<void> _openOrders(SellerDashboardController controller) async {
+  await Get.toNamed(AppRoutes.sellerOrders);
+  await controller.refreshDashboard();
+}
+
 class SellerDashboardView extends StatelessWidget {
   const SellerDashboardView({super.key});
 
   /// Mengambil controller dari GetX.
-  ///
-  /// Normalnya controller sudah didaftarkan oleh SellerDashboardBinding
-  /// (setelah binding ditempelkan di app_pages.dart). Sebelum itu terjadi,
-  /// fallback di bawah mendaftarkannya agar halaman tetap berfungsi.
-  /// Fallback ini tidak berbahaya setelah binding aktif dan dapat dihapus
-  /// kemudian.
   static SellerDashboardController _resolveController() {
     if (Get.isRegistered<SellerDashboardController>()) {
       return Get.find<SellerDashboardController>();
@@ -291,10 +308,19 @@ class _ReadyState extends StatelessWidget {
           const SizedBox(height: 24),
           const _SectionTitle('Aksi Cepat'),
           const SizedBox(height: 12),
-          const QuickActionButton(
+          // Lihat Pesanan: halamannya belum ada, onTap tidak diisi -> nonaktif.
+          QuickActionButton(
             icon: Icons.add_box_outlined,
             title: 'Tambah Produk',
             subtitle: 'Tambahkan produk baru ke toko',
+            onTap: () => _openProductForm(controller),
+          ),
+          const SizedBox(height: 8),
+          QuickActionButton(
+            icon: Icons.inventory_2_outlined,
+            title: 'Kelola Produk',
+            subtitle: 'Lihat, ubah, dan hapus produk',
+            onTap: () => _openProducts(controller),
           ),
           const SizedBox(height: 8),
           QuickActionButton(
@@ -304,10 +330,11 @@ class _ReadyState extends StatelessWidget {
             onTap: () => _openStoreForm(controller),
           ),
           const SizedBox(height: 8),
-          const QuickActionButton(
+          QuickActionButton(
             icon: Icons.receipt_long_outlined,
             title: 'Lihat Pesanan',
             subtitle: 'Proses pesanan yang masuk',
+            onTap: () => _openOrders(controller),
           ),
           const SizedBox(height: 24),
           const _SectionTitle('Pesanan Terbaru'),

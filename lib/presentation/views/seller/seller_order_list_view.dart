@@ -1,0 +1,871 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/format.dart';
+import '../../../core/widgets/app_network_image.dart';
+import '../../../data/models/order_model.dart';
+import '../../controller/seller_order_list_controller.dart';
+import 'utils/seller_order_status.dart';
+import 'widgets/order_status_badge.dart';
+import 'widgets/recent_order_tile.dart';
+
+/// Halaman pesanan masuk seller (Seller Order Processing + riwayat).
+class SellerOrderListView extends GetView<SellerOrderListController> {
+  const SellerOrderListView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.ivoryCream,
+      appBar: AppBar(title: const Text('Pesanan Masuk')),
+      body: SafeArea(
+        child: Obx(() {
+          switch (controller.status.value) {
+            case SellerOrderListStatus.loading:
+              return const _LoadingState();
+            case SellerOrderListStatus.error:
+              return _ErrorState(
+                message: controller.errorMessage.value,
+                onRetry: controller.retry,
+              );
+            case SellerOrderListStatus.ready:
+              return _ReadyState(controller: controller);
+          }
+        }),
+      ),
+    );
+  }
+}
+
+String _shortId(String id) => id.length <= 8 ? id : id.substring(0, 8);
+
+String _formatDateTime(DateTime? value) {
+  if (value == null) return 'Tanggal tidak tersedia';
+
+  final local = value.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+
+  return '${two(local.day)}/${two(local.month)}/${local.year}, '
+      '${two(local.hour)}:${two(local.minute)}';
+}
+
+// Aksi
+
+Future<void> _openDetail(
+  BuildContext context,
+  SellerOrderListController controller,
+  String orderId,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppColors.ivoryCream,
+    constraints: const BoxConstraints(maxWidth: 640),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => _OrderDetailSheet(orderId: orderId, controller: controller),
+  );
+}
+
+/// Konfirmasi lalu ubah status. Pembatalan memakai dialog khusus dengan
+/// opsi pengembalian stok.
+Future<void> _changeStatus(
+  BuildContext context,
+  SellerOrderListController controller,
+  OrderModel order,
+  SellerOrderStatus target,
+) async {
+  // Diambil sebelum aksi async agar tidak bergantung pada context sheet.
+  final messenger = ScaffoldMessenger.of(context);
+  var restoreStock = true;
+
+  if (target.isDestructiveAction) {
+    final choice = await showDialog<bool>(
+      context: context,
+      builder: (_) => _CancelOrderDialog(order: order),
+    );
+
+    if (choice == null) return;
+    restoreStock = choice;
+  } else {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('${target.actionLabel}?'),
+        content: Text(
+          'Status pesanan #${_shortId(order.id)} akan diubah menjadi '
+          '"${target.label}".',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(target.actionLabel),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+  }
+
+  final result = await controller.changeStatus(
+    order,
+    target,
+    restoreStock: restoreStock,
+  );
+
+  final warning = result.warning;
+  final text = result.isSuccess
+      ? (warning ?? 'Status pesanan diubah menjadi "${target.label}".')
+      : (result.message ?? 'Gagal memperbarui status pesanan.');
+
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        // Peringatan stok perlu waktu baca lebih lama.
+        duration: Duration(seconds: warning != null ? 8 : 4),
+      ),
+    );
+}
+
+// State: loading dan error
+
+class _LoadingState extends StatelessWidget {
+  const _LoadingState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(color: AppColors.heritageBrown),
+          const SizedBox(height: 16),
+          Text(
+            'Memuat pesanan…',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
+              color: AppColors.mutedBrown,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 48,
+              color: AppColors.mutedBrown,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Pesanan gagal dimuat',
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium?.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: AppColors.charcoal,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                color: AppColors.mutedBrown,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(minimumSize: const Size(160, 48)),
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// State: ready
+
+class _ReadyState extends StatelessWidget {
+  const _ReadyState({required this.controller});
+
+  final SellerOrderListController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        // Batas lebar agar daftar tetap nyaman di layar lebar (Web).
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: Column(
+          children: [
+            // Penanda proses ubah status sedang berjalan.
+            Obx(
+              () => controller.busyOrderId.value == null
+                  ? const SizedBox(height: 4)
+                  : const LinearProgressIndicator(
+                      minHeight: 4,
+                      color: AppColors.heritageBrown,
+                    ),
+            ),
+            Obx(() {
+              final message = controller.refreshError.value;
+              if (message == null) return const SizedBox.shrink();
+
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _InlineNotice(
+                  message: message,
+                  onAction: controller.refreshOrders,
+                ),
+              );
+            }),
+            _FilterBar(controller: controller),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.heritageBrown,
+                onRefresh: controller.refreshOrders,
+                child: _OrderList(controller: controller),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({required this.controller});
+
+  final SellerOrderListController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Obx(() {
+      final selected = controller.statusFilter.value;
+
+      Widget chip(
+        String label,
+        int count,
+        bool isSelected,
+        VoidCallback onTap,
+      ) {
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text('$label ($count)'),
+            selected: isSelected,
+            onSelected: (_) => onTap(),
+            showCheckmark: true,
+            checkmarkColor: AppColors.softWhite,
+            backgroundColor: AppColors.softWhite,
+            selectedColor: AppColors.heritageBrown,
+            side: const BorderSide(color: AppColors.borderSand),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            labelStyle: textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
+              color: isSelected ? AppColors.softWhite : AppColors.charcoal,
+            ),
+          ),
+        );
+      }
+
+      return SizedBox(
+        height: 56,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          children: [
+            chip(
+              'Semua',
+              controller.countFor(null),
+              selected == null,
+              () => controller.setFilter(null),
+            ),
+            for (final status in SellerOrderStatus.filterOptions)
+              chip(
+                status.label,
+                controller.countFor(status),
+                selected == status,
+                () => controller.setFilter(status),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _OrderList extends StatelessWidget {
+  const _OrderList({required this.controller});
+
+  final SellerOrderListController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final items = controller.filteredOrders;
+      final busy = controller.busyOrderId.value != null;
+
+      if (items.isEmpty) {
+        // ListView agar pull-to-refresh tetap bisa dipakai.
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            _EmptyOrders(
+              hasAnyOrder: controller.orders.isNotEmpty,
+              filter: controller.statusFilter.value,
+              onShowAll: () => controller.setFilter(null),
+            ),
+          ],
+        );
+      }
+
+      return ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          final order = items[index];
+
+          return RecentOrderTile(
+            key: ValueKey(order.id),
+            order: order,
+            onTap: busy
+                ? null
+                : () => _openDetail(context, controller, order.id),
+          );
+        },
+      );
+    });
+  }
+}
+
+class _EmptyOrders extends StatelessWidget {
+  const _EmptyOrders({
+    required this.hasAnyOrder,
+    required this.filter,
+    required this.onShowAll,
+  });
+
+  final bool hasAnyOrder;
+  final SellerOrderStatus? filter;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final filtered = hasAnyOrder && filter != null;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.receipt_long_outlined,
+            size: 56,
+            color: AppColors.mutedBrown,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            filtered
+                ? 'Tidak ada pesanan "${filter!.label}"'
+                : 'Belum ada pesanan masuk',
+            textAlign: TextAlign.center,
+            style: textTheme.titleMedium?.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.charcoal,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            filtered
+                ? 'Coba pilih status lain atau tampilkan semua pesanan.'
+                : 'Pesanan dari pembeli akan muncul di sini.',
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
+              color: AppColors.mutedBrown,
+            ),
+          ),
+          if (filtered) ...[
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: onShowAll,
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              child: const Text('Tampilkan Semua'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Pesan error kecil di dalam halaman (ikon + teks, tidak hanya warna).
+class _InlineNotice extends StatelessWidget {
+  const _InlineNotice({required this.message, required this.onAction});
+
+  final String message;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline, size: 20, color: AppColors.error),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppColors.charcoal,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.heritageBrown,
+              minimumSize: const Size(48, 48),
+            ),
+            child: const Text('Coba Lagi'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Bottom sheet detail pesanan
+class _OrderDetailSheet extends StatelessWidget {
+  const _OrderDetailSheet({required this.orderId, required this.controller});
+
+  final String orderId;
+  final SellerOrderListController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Obx(() {
+      // Selalu baca dari daftar agar sheet ikut berubah setelah aksi.
+      final order = controller.orders.firstWhereOrNull((o) => o.id == orderId);
+
+      if (order == null) {
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Pesanan tidak ditemukan.',
+                style: textTheme.bodyMedium?.copyWith(fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Tutup'),
+              ),
+            ],
+          ),
+        );
+      }
+
+      final status = SellerOrderStatus.fromCode(order.status);
+      final actions = controller.nextActionsFor(order);
+      final busy = controller.busyOrderId.value != null;
+      final busyHere = controller.busyOrderId.value == orderId;
+
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Pesanan #${_shortId(order.id)}',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.charcoal,
+                    ),
+                  ),
+                ),
+                if (busyHere)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.heritageBrown,
+                      ),
+                    ),
+                  ),
+                Flexible(child: OrderStatusBadge.fromStatus(status)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _InfoRow(
+              label: 'ID Pesanan',
+              value: order.id,
+              selectable: true,
+            ),
+            _InfoRow(
+              label: 'Tanggal',
+              value: _formatDateTime(order.createdAt),
+            ),
+            _InfoRow(
+              label: 'Alamat Pengiriman',
+              value: order.shippingAddress.trim().isEmpty
+                  ? 'Tidak tersedia'
+                  : order.shippingAddress,
+            ),
+            const SizedBox(height: 8),
+            const Divider(color: AppColors.borderSand),
+            const SizedBox(height: 8),
+            Text(
+              'Produk Dipesan',
+              style: textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.charcoal,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final item in order.items) _ItemRow(item: item),
+            const Divider(color: AppColors.borderSand),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Total',
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.charcoal,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    rupiah(order.total),
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.heritageBrown,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (actions.isEmpty)
+              _FinalNote(status: status)
+            else
+              for (final target in actions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: target.isDestructiveAction
+                      ? OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () => _changeStatus(
+                                  context,
+                                  controller,
+                                  order,
+                                  target,
+                                ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.error,
+                            side: const BorderSide(color: AppColors.error),
+                            minimumSize: const Size.fromHeight(48),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(target.actionLabel),
+                        )
+                      : ElevatedButton(
+                          onPressed: busy
+                              ? null
+                              : () => _changeStatus(
+                                  context,
+                                  controller,
+                                  order,
+                                  target,
+                                ),
+                          child: Text(target.actionLabel),
+                        ),
+                ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.selectable = false,
+  });
+
+  final String label;
+  final String value;
+  final bool selectable;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    final valueStyle = textTheme.bodyMedium?.copyWith(
+      fontSize: 14,
+      color: AppColors.charcoal,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              color: AppColors.mutedBrown,
+            ),
+          ),
+          const SizedBox(height: 2),
+          selectable
+              ? SelectableText(value, style: valueStyle)
+              : Text(value, style: valueStyle),
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemRow extends StatelessWidget {
+  const _ItemRow({required this.item});
+
+  final OrderItemModel item;
+
+  static const double _imageSize = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              width: _imageSize,
+              height: _imageSize,
+              color: AppColors.warmSand,
+              child: AppNetworkImage(
+                url: item.imageUrl,
+                width: _imageSize,
+                height: _imageSize,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.productName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.charcoal,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${item.quantity} × ${rupiah(item.price)}',
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: AppColors.mutedBrown,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            rupiah(item.price * item.quantity),
+            style: textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.charcoal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keterangan bila tidak ada aksi yang tersedia (status akhir/tidak dikenal).
+class _FinalNote extends StatelessWidget {
+  const _FinalNote({required this.status});
+
+  final SellerOrderStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = switch (status) {
+      SellerOrderStatus.completed =>
+        'Pesanan selesai. Status tidak dapat diubah lagi.',
+      SellerOrderStatus.cancelled =>
+        'Pesanan dibatalkan. Status tidak dapat diubah lagi.',
+      _ => 'Status tidak dikenal. Tidak ada aksi yang tersedia.',
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.warmSand,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.lock_outline, size: 18, color: AppColors.mutedBrown),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: AppColors.charcoal,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Dialog pembatalan
+class _CancelOrderDialog extends StatefulWidget {
+  const _CancelOrderDialog({required this.order});
+
+  final OrderModel order;
+
+  @override
+  State<_CancelOrderDialog> createState() => _CancelOrderDialogState();
+}
+
+class _CancelOrderDialogState extends State<_CancelOrderDialog> {
+  bool _restoreStock = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Batalkan pesanan ini?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Pesanan #${_shortId(widget.order.id)} akan dibatalkan dan tidak '
+            'dapat diaktifkan kembali.',
+          ),
+          const SizedBox(height: 8),
+          CheckboxListTile(
+            value: _restoreStock,
+            onChanged: (value) =>
+                setState(() => _restoreStock = value ?? true),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: const Text('Kembalikan stok produk'),
+            subtitle: const Text(
+              'Matikan bila stok pesanan ini sebelumnya tidak terpotong, '
+              'misalnya pesanan lama.',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Kembali'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_restoreStock),
+          style: TextButton.styleFrom(foregroundColor: AppColors.error),
+          child: const Text('Batalkan Pesanan'),
+        ),
+      ],
+    );
+  }
+}
