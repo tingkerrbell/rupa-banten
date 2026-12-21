@@ -4,9 +4,11 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../../data/models/notification_model.dart';
 import '../../data/models/order_model.dart';
 import '../../data/models/product_model.dart';
 import '../../data/providers/local/connectivity_plus.dart';
+import '../../data/repositories/notification_repository.dart';
 import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/product_repository.dart';
 import '../views/seller/utils/product_form_validator.dart';
@@ -110,7 +112,6 @@ class SellerOrderListController extends GetxController {
   List<SellerOrderStatus> nextActionsFor(OrderModel order) {
     final current = SellerOrderStatus.fromCode(order.status);
 
-    // Pengajuan pembatalan harus diproses melalui approve/reject.
     if (order.cancellationStatus == 'requested') {
       return current.nextStatuses
           .where((target) => target != SellerOrderStatus.cancelled)
@@ -221,7 +222,6 @@ class SellerOrderListController extends GetxController {
 
       if (latest == null) {
         orders.removeWhere((item) => item.id == order.id);
-
         return const OrderActionResult.failure(notFoundMessage);
       }
 
@@ -229,7 +229,6 @@ class SellerOrderListController extends GetxController {
         return const OrderActionResult.failure(noAccessMessage);
       }
 
-      // Pembatalan yang diajukan buyer wajib melalui persetujuan seller.
       if (target == SellerOrderStatus.cancelled &&
           latest.cancellationStatus == 'requested') {
         _replaceInList(latest);
@@ -263,20 +262,47 @@ class SellerOrderListController extends GetxController {
 
       _replaceInList(updated);
 
+      final notificationMessages = {
+        'processing': (
+          title: 'Pesanan Sedang Diproses',
+          body: 'Penjual mulai memproses pesanan kamu.',
+        ),
+        'shipped': (
+          title: 'Pesanan Telah Dikirim',
+          body: 'Pesanan kamu sedang dalam perjalanan.',
+        ),
+        'completed': (
+          title: 'Pesanan Selesai',
+          body: 'Pesanan kamu telah diselesaikan oleh penjual.',
+        ),
+        'cancelled': (
+          title: 'Pesanan Dibatalkan',
+          body: 'Penjual membatalkan pesanan kamu.',
+        ),
+      };
+
+      final message = notificationMessages[target.code];
+
+      if (message != null) {
+        await _notifyBuyer(
+          order: updated,
+          title: message.title,
+          body: message.body,
+          type: 'order_status',
+        );
+      }
+
       if (target == SellerOrderStatus.cancelled && restoreStock) {
         final warning = await _restoreStock(latest, uid);
-
         return OrderActionResult.success(warning: warning);
       }
 
       return const OrderActionResult.success();
     } on TimeoutException catch (e) {
       debugPrint('Seller order list: aksi timeout: $e');
-
       return const OrderActionResult.failure(timeoutMessage);
     } catch (e) {
       debugPrint('Seller order list: aksi gagal: $e');
-
       return const OrderActionResult.failure(updateFailedMessage);
     } finally {
       if (!isClosed) {
@@ -313,7 +339,6 @@ class SellerOrderListController extends GetxController {
 
       if (latest == null) {
         orders.removeWhere((item) => item.id == order.id);
-
         return const OrderActionResult.failure(notFoundMessage);
       }
 
@@ -354,26 +379,64 @@ class SellerOrderListController extends GetxController {
 
       _replaceInList(updated);
 
-      // Stok hanya dikembalikan setelah pembatalan disetujui.
+      await _notifyBuyer(
+        order: updated,
+        title: approved
+            ? 'Pembatalan Pesanan Disetujui'
+            : 'Pembatalan Pesanan Ditolak',
+        body: approved
+            ? 'Penjual menyetujui pembatalan pesanan kamu.'
+            : 'Penjual menolak pengajuan pembatalan pesanan kamu.',
+        type: 'cancellation_update',
+      );
+
       if (approved) {
         final warning = await _restoreStock(latest, uid);
-
         return OrderActionResult.success(warning: warning);
       }
 
       return const OrderActionResult.success();
     } on TimeoutException catch (e) {
       debugPrint('Seller order list: respons pembatalan timeout: $e');
-
       return const OrderActionResult.failure(timeoutMessage);
     } catch (e) {
       debugPrint('Seller order list: respons pembatalan gagal: $e');
-
       return const OrderActionResult.failure(updateFailedMessage);
     } finally {
       if (!isClosed) {
         busyOrderId.value = null;
       }
+    }
+  }
+
+  /// Mengirim notifikasi in-app ke buyer.
+  /// Kegagalan notifikasi tidak membatalkan perubahan pesanan.
+  Future<void> _notifyBuyer({
+    required OrderModel order,
+    required String title,
+    required String body,
+    required String type,
+  }) async {
+    try {
+      final now = _clock();
+
+      await Get.find<NotificationRepository>()
+          .createNotification(
+            uid: order.buyerId,
+            notification: NotificationModel(
+              id: 'buyer_${order.id}_${now.microsecondsSinceEpoch}',
+              title: title,
+              body: body,
+              type: type,
+              targetRole: 'buyer',
+              referenceId: order.id,
+              isRead: false,
+              createdAt: now,
+            ),
+          )
+          .timeout(actionTimeout);
+    } catch (e) {
+      debugPrint('SELLER ORDER NOTIFICATION ERROR (${order.buyerId}): $e');
     }
   }
 
@@ -404,12 +467,7 @@ class SellerOrderListController extends GetxController {
             .getProductById(entry.key)
             .timeout(actionTimeout);
 
-        if (product == null) {
-          failedNames.add(name);
-          continue;
-        }
-
-        if (product.sellerId != uid) {
+        if (product == null || product.sellerId != uid) {
           failedNames.add(name);
           continue;
         }
@@ -439,7 +497,6 @@ class SellerOrderListController extends GetxController {
             .timeout(actionTimeout);
       } catch (e) {
         debugPrint('Seller order list: stok $name gagal dikembalikan: $e');
-
         failedNames.add(name);
       }
     }

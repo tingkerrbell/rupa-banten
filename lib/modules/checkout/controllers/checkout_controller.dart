@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -18,6 +17,9 @@ import '../../../data/repositories/product_repository.dart';
 import '../../../presentation/controller/auth_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
 
+import '../../../data/models/notification_model.dart';
+import '../../../data/repositories/notification_repository.dart';
+
 class CheckoutException implements Exception {
   CheckoutException(this.message);
 
@@ -31,7 +33,7 @@ class CheckoutController extends GetxController {
   final _checkoutRepo = Get.find<CheckoutRepository>();
   final _connectivity = Get.find<ConnectivityProvider>();
   final _auth = Get.find<AuthController>();
-
+  final _notificationRepo = Get.find<NotificationRepository>();
   final alamat = TextEditingController();
   final lines = <CartLine>[].obs;
   final isLoading = true.obs;
@@ -40,8 +42,7 @@ class CheckoutController extends GetxController {
   final Set<String> _selectedProductIds = {};
   bool _hasSelectionArgument = false;
 
-  num get total =>
-      lines.fold<num>(0, (sum, line) => sum + line.subtotal);
+  num get total => lines.fold<num>(0, (sum, line) => sum + line.subtotal);
 
   List<CartItemModel> _filterItems(List<CartItemModel> items) {
     if (!_hasSelectionArgument) return items;
@@ -59,9 +60,7 @@ class CheckoutController extends GetxController {
 
     if (arguments is List) {
       _hasSelectionArgument = true;
-      _selectedProductIds.addAll(
-        arguments.whereType<String>(),
-      );
+      _selectedProductIds.addAll(arguments.whereType<String>());
     }
 
     loadRingkasan();
@@ -91,20 +90,14 @@ class CheckoutController extends GetxController {
 
       for (final item in items) {
         result.add(
-          CartLine(
-            item,
-            await _productRepo.getProductById(item.productId),
-          ),
+          CartLine(item, await _productRepo.getProductById(item.productId)),
         );
       }
 
       lines.assignAll(result);
     } catch (e) {
       debugPrint('LOAD CHECKOUT ERROR: $e');
-      Get.snackbar(
-        'Gagal',
-        'Ringkasan pesanan tidak dapat dimuat.',
-      );
+      Get.snackbar('Gagal', 'Ringkasan pesanan tidak dapat dimuat.');
     } finally {
       isLoading.value = false;
     }
@@ -115,18 +108,12 @@ class CheckoutController extends GetxController {
     if (user == null) return;
 
     if (alamat.text.trim().isEmpty) {
-      Get.snackbar(
-        'Alamat kosong',
-        'Isi alamat pengiriman dulu.',
-      );
+      Get.snackbar('Alamat kosong', 'Isi alamat pengiriman dulu.');
       return;
     }
 
     if (!await _connectivity.isConnected) {
-      Get.snackbar(
-        'Offline',
-        'Checkout membutuhkan koneksi internet.',
-      );
+      Get.snackbar('Offline', 'Checkout membutuhkan koneksi internet.');
       return;
     }
 
@@ -149,15 +136,11 @@ class CheckoutController extends GetxController {
         final p = await _productRepo.getProductById(item.productId);
 
         if (p == null || !p.isActive) {
-          throw CheckoutException(
-            'Ada produk yang sudah tidak tersedia.',
-          );
+          throw CheckoutException('Ada produk yang sudah tidak tersedia.');
         }
 
         if (p.stock < item.quantity) {
-          throw CheckoutException(
-            'Stok "${p.name}" tersisa ${p.stock}.',
-          );
+          throw CheckoutException('Stok "${p.name}" tersisa ${p.stock}.');
         }
 
         produk[p.id] = p;
@@ -168,16 +151,12 @@ class CheckoutController extends GetxController {
 
       for (final item in items) {
         perToko
-            .putIfAbsent(
-              produk[item.productId]!.storeId,
-              () => [],
-            )
+            .putIfAbsent(produk[item.productId]!.storeId, () => [])
             .add(item);
       }
 
       final now = DateTime.now();
-      final checkoutId =
-          '${user.uid}_${now.microsecondsSinceEpoch}';
+      final checkoutId = '${user.uid}_${now.microsecondsSinceEpoch}';
 
       final alamatKirim = alamat.text.trim();
       final orderIds = <String>[];
@@ -190,8 +169,7 @@ class CheckoutController extends GetxController {
           return OrderItemModel(
             productId: p.id,
             productName: p.name,
-            imageUrl:
-                p.imageUrls.isEmpty ? null : p.imageUrls.first,
+            imageUrl: p.imageUrls.isEmpty ? null : p.imageUrls.first,
             price: p.price,
             quantity: item.quantity,
           );
@@ -209,8 +187,7 @@ class CheckoutController extends GetxController {
             checkoutId: checkoutId,
             id: orderId,
             buyerId: user.uid,
-            sellerId:
-                produk[entry.value.first.productId]!.sellerId,
+            sellerId: produk[entry.value.first.productId]!.sellerId,
             storeId: entry.key,
             items: orderItems,
             subtotal: subtotal,
@@ -245,8 +222,7 @@ class CheckoutController extends GetxController {
         try {
           await _productRepo.updateStock(
             productId: item.productId,
-            stock: produk[item.productId]!.stock -
-                item.quantity,
+            stock: produk[item.productId]!.stock - item.quantity,
           );
         } catch (e) {
           debugPrint('Stok gagal dikurangi: $e');
@@ -261,25 +237,45 @@ class CheckoutController extends GetxController {
         );
       }
 
-      unawaited(
-        Get.find<CartSyncService>().syncCart(user.uid),
-      );
+      // 6. Kirim notifikasi pesanan baru ke setiap seller.
+      for (final entry in perToko.entries) {
+        final sellerId = produk[entry.value.first.productId]!.sellerId;
+
+        final orderId = '${checkoutId}_${entry.key}';
+
+        try {
+          await _notificationRepo.createNotification(
+            uid: sellerId,
+            notification: NotificationModel(
+              id: 'new_order_$orderId',
+              title: 'Pesanan Baru',
+              body:
+                  'Kamu menerima pesanan baru. '
+                  'ID pesanan: $orderId',
+              type: 'new_order',
+              targetRole: 'seller',
+              referenceId: orderId,
+              isRead: false,
+              createdAt: now,
+            ),
+          );
+        } catch (e) {
+          // Kegagalan notifikasi tidak membatalkan checkout.
+          debugPrint('NOTIFICATION ERROR ($sellerId): $e');
+        }
+      }
+
+      unawaited(Get.find<CartSyncService>().syncCart(user.uid));
 
       Get.offNamed(AppRoutes.orders);
 
-      Get.snackbar(
-        'Pesanan berhasil',
-        'Pesanan simulasi sudah dibuat.',
-      );
+      Get.snackbar('Pesanan berhasil', 'Pesanan simulasi sudah dibuat.');
     } on CheckoutException catch (e) {
       Get.snackbar('Checkout gagal', e.message);
     } catch (e, st) {
       debugPrint('CHECKOUT ERROR: $e\n$st');
 
-      Get.snackbar(
-        'Checkout gagal',
-        'Terjadi kesalahan. Coba lagi.',
-      );
+      Get.snackbar('Checkout gagal', 'Terjadi kesalahan. Coba lagi.');
     } finally {
       isSubmitting.value = false;
     }

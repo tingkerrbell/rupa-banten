@@ -27,9 +27,12 @@ import '../../data/providers/local/connectivity_plus.dart';
 import '../../data/providers/local/sqlite_provider.dart';
 
 import '../../presentation/controller/auth_controller.dart';
+import '../../presentation/controller/notification_controller.dart';
 
 import '../../data/repositories/device_repository.dart';
 import '../../data/repositories/implementations/firestore_device_repository.dart';
+import '../../data/repositories/notification_repository.dart';
+import '../../data/repositories/implementations/firestore_notification_repository.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -64,11 +67,10 @@ class InitialBinding extends Bindings {
     Get.lazyPut<CartRepository>(() => FirestoreCartRepository(), fenix: true);
 
     Get.lazyPut<OrderRepository>(
-  () => FirestoreOrderRepository(
-    sqliteProvider: Get.find<SQLiteProvider>(),
-  ),
-  fenix: true,
-);
+      () =>
+          FirestoreOrderRepository(sqliteProvider: Get.find<SQLiteProvider>()),
+      fenix: true,
+    );
     Get.lazyPut<CheckoutRepository>(
       () => FirestoreCheckoutRepository(),
       fenix: true,
@@ -95,5 +97,15 @@ class InitialBinding extends Bindings {
 
     // Global Authentication Controller
     Get.put<AuthController>(AuthController(), permanent: true);
+
+    Get.lazyPut<NotificationRepository>(
+      () => FirestoreNotificationRepository(),
+      fenix: true,
+    );
+
+    Get.lazyPut<NotificationController>(
+      () => NotificationController(),
+      fenix: true,
+    );
   }
 }

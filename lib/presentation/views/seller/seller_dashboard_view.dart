@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../notifications/widgets/notification_action_button.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../controller/auth_controller.dart';
@@ -86,6 +87,7 @@ class SellerDashboardView extends StatelessWidget {
         title: const Text('Dashboard Penjual'),
         automaticallyImplyLeading: false,
         actions: [
+          const NotificationActionButton(),
           IconButton(
             onPressed: _logout,
             icon: const Icon(Icons.logout),
