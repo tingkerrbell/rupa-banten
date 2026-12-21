@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class OrderItemModel {
@@ -50,6 +49,8 @@ class OrderModel {
   final String status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final String? receiverName;
+  final String? receiverPhone;
 
   // Cancellation information
   final String cancellationStatus;
@@ -74,6 +75,8 @@ class OrderModel {
     this.cancellationReason,
     this.cancellationRequestedAt,
     this.cancellationRespondedAt,
+    this.receiverName,
+    this.receiverPhone,
   });
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -85,9 +88,8 @@ class OrderModel {
       storeId: json['storeId'] as String? ?? '',
       items: (json['items'] as List<dynamic>? ?? [])
           .map(
-            (item) => OrderItemModel.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
+            (item) =>
+                OrderItemModel.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList(),
       subtotal: json['subtotal'] as num? ?? 0,
@@ -96,13 +98,12 @@ class OrderModel {
       status: json['status'] as String? ?? 'pending',
       createdAt: _parseDate(json['createdAt']),
       updatedAt: _parseDate(json['updatedAt']),
-      cancellationStatus:
-          json['cancellationStatus'] as String? ?? 'none',
+      cancellationStatus: json['cancellationStatus'] as String? ?? 'none',
       cancellationReason: json['cancellationReason'] as String?,
-      cancellationRequestedAt:
-          _parseDate(json['cancellationRequestedAt']),
-      cancellationRespondedAt:
-          _parseDate(json['cancellationRespondedAt']),
+      cancellationRequestedAt: _parseDate(json['cancellationRequestedAt']),
+      cancellationRespondedAt: _parseDate(json['cancellationRespondedAt']),
+      receiverName: json['receiverName'] as String?,
+      receiverPhone: json['receiverPhone'] as String?,
     );
   }
 
@@ -124,10 +125,10 @@ class OrderModel {
       // Cancellation information
       'cancellationStatus': cancellationStatus,
       'cancellationReason': cancellationReason,
-      'cancellationRequestedAt':
-          cancellationRequestedAt?.toIso8601String(),
-      'cancellationRespondedAt':
-          cancellationRespondedAt?.toIso8601String(),
+      'cancellationRequestedAt': cancellationRequestedAt?.toIso8601String(),
+      'cancellationRespondedAt': cancellationRespondedAt?.toIso8601String(),
+      'receiverName': receiverName,
+      'receiverPhone': receiverPhone,
     };
   }
 

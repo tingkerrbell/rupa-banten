@@ -16,7 +16,6 @@ import '../../../data/repositories/order_repository.dart';
 import '../../../data/repositories/product_repository.dart';
 import '../../../presentation/controller/auth_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
-
 import '../../../data/models/notification_model.dart';
 import '../../../data/repositories/notification_repository.dart';
 
@@ -34,6 +33,7 @@ class CheckoutController extends GetxController {
   final _connectivity = Get.find<ConnectivityProvider>();
   final _auth = Get.find<AuthController>();
   final _notificationRepo = Get.find<NotificationRepository>();
+
   final alamat = TextEditingController();
   final lines = <CartLine>[].obs;
   final isLoading = true.obs;
@@ -41,6 +41,9 @@ class CheckoutController extends GetxController {
 
   final Set<String> _selectedProductIds = {};
   bool _hasSelectionArgument = false;
+
+  String get receiverName => _auth.currentUser.value?.name ?? '';
+  String get receiverPhone => _auth.currentUser.value?.phone ?? '';
 
   num get total => lines.fold<num>(0, (sum, line) => sum + line.subtotal);
 
@@ -85,7 +88,6 @@ class CheckoutController extends GetxController {
 
       final allItems = await _sqlite.getCartItems(user.uid);
       final items = _filterItems(allItems);
-
       final result = <CartLine>[];
 
       for (final item in items) {
@@ -107,8 +109,28 @@ class CheckoutController extends GetxController {
     final user = _auth.currentUser.value;
     if (user == null) return;
 
-    if (alamat.text.trim().isEmpty) {
-      Get.snackbar('Alamat kosong', 'Isi alamat pengiriman dulu.');
+    final namaPenerima = user.name.trim();
+    final teleponPenerima = user.phone?.trim() ?? '';
+    final alamatTujuan = alamat.text.trim();
+
+    if (namaPenerima.isEmpty) {
+      Get.snackbar(
+        'Nama belum tersedia',
+        'Lengkapi nama melalui halaman profil.',
+      );
+      return;
+    }
+
+    if (teleponPenerima.isEmpty) {
+      Get.snackbar(
+        'Nomor telepon belum tersedia',
+        'Tambahkan nomor telepon melalui halaman profil.',
+      );
+      return;
+    }
+
+    if (alamatTujuan.isEmpty) {
+      Get.snackbar('Alamat kosong', 'Isi alamat tujuan pengiriman dulu.');
       return;
     }
 
@@ -129,7 +151,6 @@ class CheckoutController extends GetxController {
         );
       }
 
-      // 1. Ambil data produk terbaru dan validasi stok.
       final produk = <String, ProductModel>{};
 
       for (final item in items) {
@@ -146,7 +167,6 @@ class CheckoutController extends GetxController {
         produk[p.id] = p;
       }
 
-      // 2. Kelompokkan pesanan berdasarkan toko.
       final perToko = <String, List<CartItemModel>>{};
 
       for (final item in items) {
@@ -158,7 +178,6 @@ class CheckoutController extends GetxController {
       final now = DateTime.now();
       final checkoutId = '${user.uid}_${now.microsecondsSinceEpoch}';
 
-      final alamatKirim = alamat.text.trim();
       final orderIds = <String>[];
       num totalSemua = 0;
 
@@ -192,7 +211,9 @@ class CheckoutController extends GetxController {
             items: orderItems,
             subtotal: subtotal,
             total: subtotal,
-            shippingAddress: alamatKirim,
+            receiverName: namaPenerima,
+            receiverPhone: teleponPenerima,
+            shippingAddress: alamatTujuan,
             createdAt: now,
             updatedAt: now,
           ),
@@ -202,7 +223,6 @@ class CheckoutController extends GetxController {
         totalSemua += subtotal;
       }
 
-      // 3. Simpan data checkout.
       await _checkoutRepo.createCheckout(
         CheckoutModel(
           id: checkoutId,
@@ -210,14 +230,15 @@ class CheckoutController extends GetxController {
           orderIds: orderIds,
           subtotal: totalSemua,
           total: totalSemua,
-          shippingAddress: alamatKirim,
+          receiverName: namaPenerima,
+          receiverPhone: teleponPenerima,
+          shippingAddress: alamatTujuan,
           paymentMethod: 'Simulasi',
           createdAt: now,
           updatedAt: now,
         ),
       );
 
-      // 4. Kurangi stok.
       for (final item in items) {
         try {
           await _productRepo.updateStock(
@@ -229,7 +250,6 @@ class CheckoutController extends GetxController {
         }
       }
 
-      // 5. Hapus hanya barang yang berhasil di-checkout.
       for (final item in items) {
         await _sqlite.removeCartItem(
           buyerId: user.uid,
@@ -237,10 +257,8 @@ class CheckoutController extends GetxController {
         );
       }
 
-      // 6. Kirim notifikasi pesanan baru ke setiap seller.
       for (final entry in perToko.entries) {
         final sellerId = produk[entry.value.first.productId]!.sellerId;
-
         final orderId = '${checkoutId}_${entry.key}';
 
         try {
@@ -249,9 +267,7 @@ class CheckoutController extends GetxController {
             notification: NotificationModel(
               id: 'new_order_$orderId',
               title: 'Pesanan Baru',
-              body:
-                  'Kamu menerima pesanan baru. '
-                  'ID pesanan: $orderId',
+              body: 'Kamu menerima pesanan baru. ID pesanan: $orderId',
               type: 'new_order',
               targetRole: 'seller',
               referenceId: orderId,
@@ -260,7 +276,6 @@ class CheckoutController extends GetxController {
             ),
           );
         } catch (e) {
-          // Kegagalan notifikasi tidak membatalkan checkout.
           debugPrint('NOTIFICATION ERROR ($sellerId): $e');
         }
       }
@@ -268,13 +283,11 @@ class CheckoutController extends GetxController {
       unawaited(Get.find<CartSyncService>().syncCart(user.uid));
 
       Get.offNamed(AppRoutes.orders);
-
       Get.snackbar('Pesanan berhasil', 'Pesanan simulasi sudah dibuat.');
     } on CheckoutException catch (e) {
       Get.snackbar('Checkout gagal', e.message);
     } catch (e, st) {
       debugPrint('CHECKOUT ERROR: $e\n$st');
-
       Get.snackbar('Checkout gagal', 'Terjadi kesalahan. Coba lagi.');
     } finally {
       isSubmitting.value = false;

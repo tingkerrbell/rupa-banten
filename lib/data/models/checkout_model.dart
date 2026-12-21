@@ -10,6 +10,8 @@ class CheckoutModel {
   final String paymentStatus;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final String? receiverName;
+  final String? receiverPhone;
 
   const CheckoutModel({
     required this.id,
@@ -23,6 +25,8 @@ class CheckoutModel {
     this.paymentStatus = 'pending',
     this.createdAt,
     this.updatedAt,
+    this.receiverName,
+    this.receiverPhone,
   });
 
   factory CheckoutModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +42,8 @@ class CheckoutModel {
       paymentStatus: json['paymentStatus'] as String? ?? 'pending',
       createdAt: _parseDate(json['createdAt']),
       updatedAt: _parseDate(json['updatedAt']),
+      receiverName: json['receiverName'] as String?,
+      receiverPhone: json['receiverPhone'] as String?,
     );
   }
 
@@ -54,6 +60,8 @@ class CheckoutModel {
       'paymentStatus': paymentStatus,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
+      'receiverName': receiverName,
+      'receiverPhone': receiverPhone,
     };
   }
 

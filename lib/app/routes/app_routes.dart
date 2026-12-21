@@ -14,6 +14,8 @@ abstract final class AppRoutes {
   static const storeDetail = '/store-detail';
   static const orderDetail = '/order-detail';
   static const notifications = '/notifications';
+  static const chats = '/chats';
+  static const chatRoom = '/chat-room';
 
   // Seller navigation
   static const sellerDashboard = '/seller-dashboard';

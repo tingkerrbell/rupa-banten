@@ -18,6 +18,22 @@ class StoreDetailView extends GetView<StoreDetailController> {
       appBar: AppBar(
         title: const Text('Detail Toko'),
         backgroundColor: const Color(0xFFFAF7F0),
+        actions: [
+          IconButton(
+            tooltip: 'Chat toko',
+            icon: const Icon(Icons.chat_bubble_outline),
+            onPressed: () {
+              final st = controller.store.value;
+              if (st == null) return;
+              Get.toNamed(AppRoutes.chatRoom, arguments: {
+                'storeId': st.id,
+                'storeName': st.name,
+                'sellerId': st.ownerId, // sesuaikan nama field pemilik toko
+              });
+            },
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -100,7 +116,7 @@ class StoreDetailView extends GetView<StoreDetailController> {
                   borderRadius: BorderRadius.circular(18),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: Colors.black.withAlpha(15),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
