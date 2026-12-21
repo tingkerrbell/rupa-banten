@@ -34,6 +34,8 @@ import '../../data/repositories/implementations/firestore_device_repository.dart
 import '../../data/repositories/notification_repository.dart';
 import '../../data/repositories/implementations/firestore_notification_repository.dart';
 
+import '../../modules/chat/controllers/chat_unread_controller.dart';
+
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
@@ -97,6 +99,9 @@ class InitialBinding extends Bindings {
 
     // Global Authentication Controller
     Get.put<AuthController>(AuthController(), permanent: true);
+
+    // Global Chat Unread Controller
+    Get.put<ChatUnreadController>(ChatUnreadController(), permanent: true);
 
     Get.lazyPut<NotificationRepository>(
       () => FirestoreNotificationRepository(),

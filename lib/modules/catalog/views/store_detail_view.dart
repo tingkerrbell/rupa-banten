@@ -1,11 +1,11 @@
-// ignore_for_file: unused_import
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_network_image.dart';
+import '../../chat/widgets/chat_unread_badge.dart';
 import '../controllers/store_controller.dart';
 
 class StoreDetailView extends GetView<StoreDetailController> {
@@ -21,15 +21,19 @@ class StoreDetailView extends GetView<StoreDetailController> {
         actions: [
           IconButton(
             tooltip: 'Chat toko',
-            icon: const Icon(Icons.chat_bubble_outline),
+            icon: const ChatUnreadBadge(child: Icon(Icons.chat_bubble_outline)),
             onPressed: () {
-              final st = controller.store.value;
-              if (st == null) return;
-              Get.toNamed(AppRoutes.chatRoom, arguments: {
-                'storeId': st.id,
-                'storeName': st.name,
-                'sellerId': st.ownerId, // sesuaikan nama field pemilik toko
-              });
+              final store = controller.store.value;
+              if (store == null) return;
+
+              Get.toNamed(
+                AppRoutes.chatRoom,
+                arguments: {
+                  'storeId': store.id,
+                  'storeName': store.name,
+                  'sellerId': store.ownerId,
+                },
+              );
             },
           ),
           const SizedBox(width: 4),
@@ -55,36 +59,48 @@ class StoreDetailView extends GetView<StoreDetailController> {
           );
         }
 
-        final s = controller.store.value!;
+        final store = controller.store.value!;
 
         return ListView(
           padding: const EdgeInsets.only(bottom: 20),
           children: [
-            AppNetworkImage(
-              url: s.imageUrl,
-              width: double.infinity,
-              height: 200,
-            ),
+            StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: FirebaseFirestore.instance
+                  .collection('publicProfiles')
+                  .doc(store.ownerId)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                final profile = snapshot.data?.data();
+                final ownerPhoto = profile?['photoUrl'] as String?;
 
+                return AppNetworkImage(
+                  url: store.imageUrl?.isNotEmpty == true
+                      ? store.imageUrl
+                      : ownerPhoto,
+                  width: double.infinity,
+                  height: 200,
+                );
+              },
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    s.name,
+                    store.name,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF3D302A),
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF3D302A),
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Text(s.address),
-                  if (s.description != null) ...[
+                  Text(store.address),
+                  if (store.description != null) ...[
                     const SizedBox(height: 8),
-                    Text(s.description!),
+                    Text(store.description!),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 22),
                   const Text(
                     'Produk',
                     style: TextStyle(
@@ -96,7 +112,6 @@ class StoreDetailView extends GetView<StoreDetailController> {
                 ],
               ),
             ),
-
             if (controller.products.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16),
@@ -104,12 +119,9 @@ class StoreDetailView extends GetView<StoreDetailController> {
               ),
 
             // DAFTAR PRODUK
-            for (final p in controller.products)
+            for (final product in controller.products)
               Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 7,
-                ),
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -126,16 +138,16 @@ class StoreDetailView extends GetView<StoreDetailController> {
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => Get.toNamed(
                     AppRoutes.productDetail,
-                    arguments: p.id,
+                    arguments: product.id,
                   ),
                   child: Row(
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: AppNetworkImage(
-                          url: p.imageUrls.isEmpty
+                          url: product.imageUrls.isEmpty
                               ? null
-                              : p.imageUrls.first,
+                              : product.imageUrls.first,
                           width: 85,
                           height: 85,
                         ),
@@ -146,7 +158,7 @@ class StoreDetailView extends GetView<StoreDetailController> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              p.name,
+                              product.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -157,7 +169,7 @@ class StoreDetailView extends GetView<StoreDetailController> {
                             ),
                             const SizedBox(height: 7),
                             Text(
-                              rupiah(p.price),
+                              rupiah(product.price),
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,

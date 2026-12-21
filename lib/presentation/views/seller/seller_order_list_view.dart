@@ -31,7 +31,30 @@ class SellerOrderListView extends GetView<SellerOrderListController> {
               );
 
             case SellerOrderListStatus.ready:
-              return _ReadyState(controller: controller);
+              {
+                final orderId = controller.takePendingOrderId();
+
+                if (orderId != null) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!context.mounted) return;
+
+                    final exists = controller.orders.any(
+                      (order) => order.id == orderId,
+                    );
+
+                    if (exists) {
+                      _openDetail(context, controller, orderId);
+                    } else {
+                      Get.snackbar(
+                        'Pesanan tidak ditemukan',
+                        'Pesanan tidak tersedia di daftar seller.',
+                      );
+                    }
+                  });
+                }
+
+                return _ReadyState(controller: controller);
+              }
           }
         }),
       ),

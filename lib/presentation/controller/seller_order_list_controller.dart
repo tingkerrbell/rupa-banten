@@ -68,6 +68,15 @@ class SellerOrderListController extends GetxController {
   final Future<bool> Function() _connectivityChecker;
   final DateTime Function() _clock;
 
+  // ID pesanan yang diterima dari navigasi notifikasi.
+  String? _pendingOrderId;
+
+  String? takePendingOrderId() {
+    final id = _pendingOrderId;
+    _pendingOrderId = null;
+    return id;
+  }
+
   static String? _defaultUidResolver() {
     return Get.find<AuthController>().currentUser.value?.uid;
   }
@@ -86,6 +95,17 @@ class SellerOrderListController extends GetxController {
   final RxnString busyOrderId = RxnString();
 
   bool _isFetching = false;
+
+  @override
+  void onInit() {
+    super.onInit();
+
+    final args = Get.arguments;
+
+    if (args is Map) {
+      _pendingOrderId = args['openOrderId'] as String?;
+    }
+  }
 
   List<OrderModel> get filteredOrders {
     final filter = statusFilter.value;
@@ -193,7 +213,6 @@ class SellerOrderListController extends GetxController {
     }
   }
 
-  /// Mengubah status pesanan melalui alur normal seller.
   Future<OrderActionResult> changeStatus(
     OrderModel order,
     SellerOrderStatus target, {
@@ -311,7 +330,6 @@ class SellerOrderListController extends GetxController {
     }
   }
 
-  /// Menyetujui atau menolak permintaan pembatalan dari buyer.
   Future<OrderActionResult> respondToCancellation(
     OrderModel order, {
     required bool approved,
@@ -409,8 +427,6 @@ class SellerOrderListController extends GetxController {
     }
   }
 
-  /// Mengirim notifikasi in-app ke buyer.
-  /// Kegagalan notifikasi tidak membatalkan perubahan pesanan.
   Future<void> _notifyBuyer({
     required OrderModel order,
     required String title,
@@ -440,7 +456,6 @@ class SellerOrderListController extends GetxController {
     }
   }
 
-  /// Mengembalikan stok produk dari pesanan yang dibatalkan.
   Future<String?> _restoreStock(OrderModel order, String uid) async {
     final quantities = <String, int>{};
     final names = <String, String>{};
