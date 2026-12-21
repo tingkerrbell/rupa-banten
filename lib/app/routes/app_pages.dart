@@ -45,8 +45,6 @@ abstract final class AppPages {
     GetPage(name: AppRoutes.login, page: () => const LoginView()),
     GetPage(name: AppRoutes.register, page: () => const RegisterView()),
 
-    // Temporary buyer pages for navigation testing.
-    // Buyer pages
     GetPage(
       name: AppRoutes.home,
       page: () => const CatalogView(),
@@ -61,11 +59,9 @@ abstract final class AppPages {
       page: () => const StoreListView(),
       binding: BindingsBuilder(() {
         Get.lazyPut(() => StoreListController());
-
         if (!Get.isRegistered<CartController>()) {
           Get.put(CartController(), permanent: true);
         }
-
         if (!Get.isRegistered<OrdersController>()) {
           Get.put(OrdersController(), permanent: true);
         }
