@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../modules/profile/widgets/user_avatar.dart';
 import '../notifications/widgets/notification_action_button.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
@@ -54,28 +55,7 @@ class SellerDashboardView extends StatelessWidget {
     return Get.put(SellerDashboardController());
   }
 
-  Future<void> _logout() async {
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Yakin ingin keluar dari akun seller?'),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Get.back(result: true),
-            child: const Text('Ya, Logout'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    await Get.find<AuthController>().signOut();
-  }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -87,12 +67,20 @@ class SellerDashboardView extends StatelessWidget {
         title: const Text('Dashboard Penjual'),
         automaticallyImplyLeading: false,
         actions: [
+          Obx(() {
+            final user = Get.find<AuthController>().currentUser.value;
+
+            return IconButton(
+              tooltip: 'Profil Saya',
+              onPressed: () => Get.toNamed(AppRoutes.profile),
+              icon: UserAvatar(
+                name: user?.name ?? '?',
+                photoUrl: user?.photoUrl,
+                radius: 16,
+              ),
+            );
+          }),
           const NotificationActionButton(),
-          IconButton(
-            onPressed: _logout,
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
-          ),
         ],
       ),
       body: SafeArea(

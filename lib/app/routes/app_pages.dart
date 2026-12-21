@@ -8,7 +8,6 @@ import '../bindings/seller_order_list_binding.dart';
 import '../../presentation/views/splash/splash_view.dart';
 import '../../presentation/views/login/login_view.dart';
 import '../../presentation/views/register/register_view.dart';
-import '../../presentation/views/dummy/dummy_page.dart';
 
 import '../../modules/cart/controllers/cart_controller.dart';
 import '../../modules/cart/views/cart_view.dart';
@@ -36,6 +35,8 @@ import '../../presentation/views/seller/seller_order_list_view.dart';
 import '../bindings/notification_binding.dart';
 import '../../presentation/views/notifications/notification_view.dart';
 
+import '../../modules/profile/controllers/profile_controller.dart';
+import '../../modules/profile/views/profile_view.dart';
 import 'app_routes.dart';
 
 abstract final class AppPages {
@@ -105,7 +106,7 @@ abstract final class AppPages {
       binding: BindingsBuilder(() => Get.lazyPut(() => ChatRoomController())),
     ),
     GetPage(
-    name: AppRoutes.sellerDashboard,
+      name: AppRoutes.sellerDashboard,
       page: () => const SellerDashboardView(),
       binding: SellerDashboardBinding(),
     ),
@@ -131,7 +132,13 @@ abstract final class AppPages {
     ),
     GetPage(name: AppRoutes.orders, page: () => const OrdersView()),
     GetPage(name: AppRoutes.orderDetail, page: () => const OrderDetailView()),
-    GetPage(name: AppRoutes.profile, page: () => const DummyProfilePage()),
+    GetPage(
+      name: AppRoutes.profile,
+      page: () => const ProfileView(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut<ProfileController>(() => ProfileController());
+      }),
+    ),
     GetPage(
       name: AppRoutes.notifications,
       page: () => const NotificationView(),

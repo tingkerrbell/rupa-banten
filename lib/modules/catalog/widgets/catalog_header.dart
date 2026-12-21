@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../profile/widgets/user_avatar.dart';
 import '../../../presentation/views/notifications/widgets/notification_action_button.dart';
 import '../../../presentation/controller/auth_controller.dart';
 import '../../../core/theme/app_text_style.dart';
@@ -18,18 +19,26 @@ class CatalogHeader extends StatelessWidget {
       backgroundColor: s.primary,
       foregroundColor: s.onPrimary,
       surfaceTintColor: Colors.transparent,
-      
+
       actions: [
+        Obx(() {
+          final user = Get.find<AuthController>().currentUser.value;
+
+          return IconButton(
+            tooltip: 'Profil Saya',
+            onPressed: () => Get.toNamed(AppRoutes.profile),
+            icon: UserAvatar(
+              name: user?.name ?? '?',
+              photoUrl: user?.photoUrl,
+              radius: 16,
+            ),
+          );
+        }),
         const NotificationActionButton(),
         IconButton(
           tooltip: 'Pesan',
           icon: const Icon(Icons.chat_bubble_outline),
           onPressed: () => Get.toNamed(AppRoutes.chats),
-        ),
-        IconButton(
-          tooltip: 'Keluar',
-          icon: const Icon(Icons.logout),
-          onPressed: _confirmLogout,
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(
@@ -65,35 +74,6 @@ class CatalogHeader extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  void _confirmLogout() {
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Keluar akun?', style: titleStyle(size: 21)),
-        content: Text(
-          'Kamu perlu masuk lagi untuk berbelanja.',
-          style: bodyStyle(size: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text('Batal', style: bodyStyle(w: FontWeight.w700)),
-          ),
-          FilledButton(
-            onPressed: () {
-              Get.back();
-              Get.find<AuthController>().signOut();
-            },
-            child: Text(
-              'Keluar',
-              style: bodyStyle(c: Colors.white, w: FontWeight.w800),
-            ),
-          ),
-        ],
       ),
     );
   }

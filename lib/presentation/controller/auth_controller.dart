@@ -50,6 +50,55 @@ class AuthController extends GetxController {
     }
   }
 
+  Future<void> updateProfile({
+  required String name,
+  required String? phone,
+}) async {
+  final user = currentUser.value;
+
+  if (user == null) {
+    throw Exception('Sesi pengguna tidak ditemukan.');
+  }
+
+  final updatedUser = UserModel(
+    uid: user.uid,
+    name: name.trim(),
+    email: user.email,
+    phone: phone?.trim().isEmpty == true ? null : phone?.trim(),
+    photoUrl: user.photoUrl,
+    roles: user.roles,
+    activeRole: user.activeRole,
+    createdAt: user.createdAt,
+    updatedAt: DateTime.now(),
+  );
+
+  await _authRepository.updateUser(updatedUser);
+  currentUser.value = updatedUser;
+}
+
+Future<void> updateProfilePhoto(String? photoUrl) async {
+  final user = currentUser.value;
+
+  if (user == null) {
+    throw Exception('Sesi pengguna tidak ditemukan.');
+  }
+
+  final updatedUser = UserModel(
+    uid: user.uid,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    photoUrl: photoUrl,
+    roles: user.roles,
+    activeRole: user.activeRole,
+    createdAt: user.createdAt,
+    updatedAt: DateTime.now(),
+  );
+
+  await _authRepository.updateUser(updatedUser);
+  currentUser.value = updatedUser;
+}
+
   Future<void> _saveDevice(UserModel user, String installationId) async {
     try {
       await _deviceRepository.saveDevice(
