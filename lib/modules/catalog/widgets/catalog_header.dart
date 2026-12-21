@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../presentation/views/notifications/widgets/notification_action_button.dart';
 import '../../../presentation/controller/auth_controller.dart';
 import '../../../core/theme/app_text_style.dart';
+import '../../../app/routes/app_routes.dart';
 
 class CatalogHeader extends StatelessWidget {
   const CatalogHeader({super.key});
@@ -17,8 +18,14 @@ class CatalogHeader extends StatelessWidget {
       backgroundColor: s.primary,
       foregroundColor: s.onPrimary,
       surfaceTintColor: Colors.transparent,
+      
       actions: [
         const NotificationActionButton(),
+        IconButton(
+          tooltip: 'Pesan',
+          icon: const Icon(Icons.chat_bubble_outline),
+          onPressed: () => Get.toNamed(AppRoutes.chats),
+        ),
         IconButton(
           tooltip: 'Keluar',
           icon: const Icon(Icons.logout),
