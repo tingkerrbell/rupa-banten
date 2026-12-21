@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -83,19 +84,33 @@ class StoreListView extends GetView<StoreListController> {
                     ),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
-                      onTap: () => Get.toNamed(
-                        AppRoutes.storeDetail,
-                        arguments: s.id,
-                      ),
+                      onTap: () =>
+                          Get.toNamed(AppRoutes.storeDetail, arguments: s.id),
                       child: Row(
                         children: [
+                          // Foto profil penjual
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: AppNetworkImage(
-                              url: s.imageUrl,
-                              width: 72,
-                              height: 72,
-                            ),
+                            child:
+                                StreamBuilder<
+                                  DocumentSnapshot<Map<String, dynamic>>
+                                >(
+                                  stream: FirebaseFirestore.instance
+                                      .collection('publicProfiles')
+                                      .doc(s.ownerId)
+                                      .snapshots(),
+                                  builder: (context, snapshot) {
+                                    final ownerPhoto =
+                                        snapshot.data?.data()?['photoUrl']
+                                            as String?;
+
+                                    return AppNetworkImage(
+                                      url: ownerPhoto,
+                                      width: 72,
+                                      height: 72,
+                                    );
+                                  },
+                                ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -122,7 +137,7 @@ class StoreListView extends GetView<StoreListController> {
                                 ),
                                 if (km != null)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 6),
+                                    padding: const EdgeInsets.only(top: 8),
                                     child: Row(
                                       children: [
                                         const Icon(
