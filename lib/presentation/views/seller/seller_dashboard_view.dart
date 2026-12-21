@@ -60,8 +60,6 @@ class SellerDashboardView extends StatelessWidget {
     return Get.put(SellerDashboardController());
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     final controller = _resolveController();

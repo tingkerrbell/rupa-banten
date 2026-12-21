@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
+import '../../../../modules/chat/widgets/chat_unread_badge.dart';
+
 /// Satu aksi cepat pada Seller Dashboard.
 ///
 /// Aktif atau tidaknya ditentukan hanya oleh [onTap]:
@@ -105,13 +107,21 @@ class QuickActionButton extends StatelessWidget {
                           : AppColors.ivoryCream,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      // Ikon gembok saat nonaktif agar maknanya tidak
-                      // bergantung pada warna.
-                      _enabled ? icon : Icons.lock_outline,
-                      size: 20,
-                      color: _enabled ? AppColors.heritageBrown : _disabledIcon,
-                    ),
+                    child: _enabled && icon == Icons.chat_bubble_outline
+                        ? ChatUnreadBadge(
+                            child: Icon(
+                              icon,
+                              size: 20,
+                              color: AppColors.heritageBrown,
+                            ),
+                          )
+                        : Icon(
+                            _enabled ? icon : Icons.lock_outline,
+                            size: 20,
+                            color: _enabled
+                                ? AppColors.heritageBrown
+                                : _disabledIcon,
+                          ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

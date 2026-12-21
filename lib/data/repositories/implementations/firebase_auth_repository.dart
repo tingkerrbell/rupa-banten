@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/local_storage_service.dart';
@@ -22,6 +24,7 @@ class FirebaseAuthRepository implements AuthRepository {
        _localStorage = localStorage ?? Get.find<LocalStorageService>();
 
   static const String _collection = 'users';
+  static const String _publicCollection = 'publicProfiles';
   static const String _cachedUserKey = 'cached_auth_user';
 
   Future<void> _cacheUser(UserModel user) async {
@@ -41,12 +44,26 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  Map<String, dynamic> _publicProfileData(UserModel user) {
+    return {
+      'uid': user.uid,
+      'name': user.name,
+      'photoUrl': user.photoUrl,
+      'updatedAt': (user.updatedAt ?? DateTime.now()).toIso8601String(),
+    };
+  }
+
+  Future<void> _syncPublicProfile(UserModel user) async {
+    await _firestoreProvider
+        .document('$_publicCollection/${user.uid}')
+        .set(_publicProfileData(user));
+  }
+
   @override
   Future<UserModel?> signIn({
     required String email,
     required String password,
   }) async {
-    // Bersihkan sesi dan cache lama agar tidak memakai akun sebelumnya.
     await signOut();
 
     final credential = await _authProvider.signIn(
@@ -128,6 +145,7 @@ class FirebaseAuthRepository implements AuthRepository {
       throw Exception('UID profil tidak sesuai dengan akun Google.');
     }
 
+    await _syncPublicProfile(user);
     await _cacheUser(user);
 
     return user;
@@ -169,12 +187,11 @@ class FirebaseAuthRepository implements AuthRepository {
           .document('$_collection/${firebaseUser.uid}')
           .set(user.toJson());
 
+      await _syncPublicProfile(user);
       await _cacheUser(user);
 
       return user;
     } catch (e) {
-      // Akun Firebase sudah dibuat, tetapi profil gagal disimpan.
-      // Akhiri sesi agar tidak dianggap berhasil login.
       try {
         await _authProvider.signOut();
       } catch (_) {}
@@ -212,6 +229,14 @@ class FirebaseAuthRepository implements AuthRepository {
       }
 
       await _cacheUser(user);
+
+      // Backfill profil publik untuk akun yang sudah terdaftar.
+      try {
+        await _syncPublicProfile(user);
+      } catch (error) {
+        debugPrint('PUBLIC PROFILE SYNC ERROR: $error');
+      }
+
       return user;
     } catch (e) {
       final cachedUser = _getCachedUser(firebaseUser.uid);
@@ -238,10 +263,19 @@ class FirebaseAuthRepository implements AuthRepository {
       updatedAt: DateTime.now(),
     );
 
-    await _firestoreProvider
-        .document('$_collection/${user.uid}')
-        .update(updatedUser.toJson());
+    final batch = FirebaseFirestore.instance.batch();
 
+    batch.update(
+      _firestoreProvider.document('$_collection/${user.uid}'),
+      updatedUser.toJson(),
+    );
+
+    batch.set(
+      _firestoreProvider.document('$_publicCollection/${user.uid}'),
+      _publicProfileData(updatedUser),
+    );
+
+    await batch.commit();
     await _cacheUser(updatedUser);
   }
 
