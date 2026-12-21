@@ -10,7 +10,6 @@ import 'utils/seller_order_status.dart';
 import 'widgets/order_status_badge.dart';
 import 'widgets/recent_order_tile.dart';
 
-/// Halaman pesanan masuk seller (Seller Order Processing + riwayat).
 class SellerOrderListView extends GetView<SellerOrderListController> {
   const SellerOrderListView({super.key});
 
@@ -24,11 +23,13 @@ class SellerOrderListView extends GetView<SellerOrderListController> {
           switch (controller.status.value) {
             case SellerOrderListStatus.loading:
               return const _LoadingState();
+
             case SellerOrderListStatus.error:
               return _ErrorState(
                 message: controller.errorMessage.value,
                 onRetry: controller.retry,
               );
+
             case SellerOrderListStatus.ready:
               return _ReadyState(controller: controller);
           }
@@ -38,19 +39,20 @@ class SellerOrderListView extends GetView<SellerOrderListController> {
   }
 }
 
-String _shortId(String id) => id.length <= 8 ? id : id.substring(0, 8);
+String _shortId(String id) {
+  return id.length <= 8 ? id : id.substring(0, 8);
+}
 
 String _formatDateTime(DateTime? value) {
   if (value == null) return 'Tanggal tidak tersedia';
 
   final local = value.toLocal();
+
   String two(int n) => n.toString().padLeft(2, '0');
 
   return '${two(local.day)}/${two(local.month)}/${local.year}, '
       '${two(local.hour)}:${two(local.minute)}';
 }
-
-// Aksi
 
 Future<void> _openDetail(
   BuildContext context,
@@ -70,15 +72,12 @@ Future<void> _openDetail(
   );
 }
 
-/// Konfirmasi lalu ubah status. Pembatalan memakai dialog khusus dengan
-/// opsi pengembalian stok.
 Future<void> _changeStatus(
   BuildContext context,
   SellerOrderListController controller,
   OrderModel order,
   SellerOrderStatus target,
 ) async {
-  // Diambil sebelum aksi async agar tidak bergantung pada context sheet.
   final messenger = ScaffoldMessenger.of(context);
   var restoreStock = true;
 
@@ -89,6 +88,7 @@ Future<void> _changeStatus(
     );
 
     if (choice == null) return;
+
     restoreStock = choice;
   } else {
     final confirmed = await showDialog<bool>(
@@ -121,8 +121,11 @@ Future<void> _changeStatus(
     restoreStock: restoreStock,
   );
 
+  if (!context.mounted) return;
+
   final warning = result.warning;
-  final text = result.isSuccess
+
+  final message = result.isSuccess
       ? (warning ?? 'Status pesanan diubah menjadi "${target.label}".')
       : (result.message ?? 'Gagal memperbarui status pesanan.');
 
@@ -130,14 +133,13 @@ Future<void> _changeStatus(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(text),
-        // Peringatan stok perlu waktu baca lebih lama.
+        content: Text(message),
         duration: Duration(seconds: warning != null ? 8 : 4),
       ),
     );
 }
 
-// State: loading dan error
+// Loading dan error
 
 class _LoadingState extends StatelessWidget {
   const _LoadingState();
@@ -151,11 +153,9 @@ class _LoadingState extends StatelessWidget {
           const CircularProgressIndicator(color: AppColors.heritageBrown),
           const SizedBox(height: 16),
           Text(
-            'Memuat pesanan…',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: 14,
-              color: AppColors.mutedBrown,
-            ),
+            'Memuat pesanan...',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 14, color: AppColors.mutedBrown),
           ),
         ],
       ),
@@ -216,7 +216,7 @@ class _ErrorState extends StatelessWidget {
   }
 }
 
-// State: ready
+// Halaman daftar pesanan
 
 class _ReadyState extends StatelessWidget {
   const _ReadyState({required this.controller});
@@ -228,11 +228,9 @@ class _ReadyState extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        // Batas lebar agar daftar tetap nyaman di layar lebar (Web).
         constraints: const BoxConstraints(maxWidth: 720),
         child: Column(
           children: [
-            // Penanda proses ubah status sedang berjalan.
             Obx(
               () => controller.busyOrderId.value == null
                   ? const SizedBox(height: 4)
@@ -243,7 +241,10 @@ class _ReadyState extends StatelessWidget {
             ),
             Obx(() {
               final message = controller.refreshError.value;
-              if (message == null) return const SizedBox.shrink();
+
+              if (message == null) {
+                return const SizedBox.shrink();
+              }
 
               return Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -320,12 +321,12 @@ class _FilterBar extends StatelessWidget {
               selected == null,
               () => controller.setFilter(null),
             ),
-            for (final status in SellerOrderStatus.filterOptions)
+            for (final item in SellerOrderStatus.filterOptions)
               chip(
-                status.label,
-                controller.countFor(status),
-                selected == status,
-                () => controller.setFilter(status),
+                item.label,
+                controller.countFor(item),
+                selected == item,
+                () => controller.setFilter(item),
               ),
           ],
         ),
@@ -346,7 +347,6 @@ class _OrderList extends StatelessWidget {
       final busy = controller.busyOrderId.value != null;
 
       if (items.isEmpty) {
-        // ListView agar pull-to-refresh tetap bisa dipakai.
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
@@ -364,7 +364,7 @@ class _OrderList extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final order = items[index];
 
@@ -433,7 +433,6 @@ class _EmptyOrders extends StatelessWidget {
             const SizedBox(height: 16),
             TextButton(
               onPressed: onShowAll,
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               child: const Text('Tampilkan Semua'),
             ),
           ],
@@ -443,7 +442,6 @@ class _EmptyOrders extends StatelessWidget {
   }
 }
 
-/// Pesan error kecil di dalam halaman (ikon + teks, tidak hanya warna).
 class _InlineNotice extends StatelessWidget {
   const _InlineNotice({required this.message, required this.onAction});
 
@@ -473,21 +471,15 @@ class _InlineNotice extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.heritageBrown,
-              minimumSize: const Size(48, 48),
-            ),
-            child: const Text('Coba Lagi'),
-          ),
+          TextButton(onPressed: onAction, child: const Text('Coba Lagi')),
         ],
       ),
     );
   }
 }
 
-// Bottom sheet detail pesanan
+// Detail pesanan seller
+
 class _OrderDetailSheet extends StatelessWidget {
   const _OrderDetailSheet({required this.orderId, required this.controller});
 
@@ -499,8 +491,9 @@ class _OrderDetailSheet extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Obx(() {
-      // Selalu baca dari daftar agar sheet ikut berubah setelah aksi.
-      final order = controller.orders.firstWhereOrNull((o) => o.id == orderId);
+      final order = controller.orders.firstWhereOrNull(
+        (item) => item.id == orderId,
+      );
 
       if (order == null) {
         return Padding(
@@ -508,10 +501,7 @@ class _OrderDetailSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'Pesanan tidak ditemukan.',
-                style: textTheme.bodyMedium?.copyWith(fontSize: 14),
-              ),
+              Text('Pesanan tidak ditemukan.', style: textTheme.bodyMedium),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -522,7 +512,7 @@ class _OrderDetailSheet extends StatelessWidget {
         );
       }
 
-      final status = SellerOrderStatus.fromCode(order.status);
+      final orderStatus = SellerOrderStatus.fromCode(order.status);
       final actions = controller.nextActionsFor(order);
       final busy = controller.busyOrderId.value != null;
       final busyHere = controller.busyOrderId.value == orderId;
@@ -557,25 +547,42 @@ class _OrderDetailSheet extends StatelessWidget {
                       ),
                     ),
                   ),
-                Flexible(child: OrderStatusBadge.fromStatus(status)),
+                Flexible(child: OrderStatusBadge.fromStatus(orderStatus)),
               ],
             ),
             const SizedBox(height: 16),
-            _InfoRow(
-              label: 'ID Pesanan',
-              value: order.id,
-              selectable: true,
-            ),
-            _InfoRow(
-              label: 'Tanggal',
-              value: _formatDateTime(order.createdAt),
-            ),
+            _InfoRow(label: 'ID Pesanan', value: order.id, selectable: true),
+            _InfoRow(label: 'Tanggal', value: _formatDateTime(order.createdAt)),
             _InfoRow(
               label: 'Alamat Pengiriman',
               value: order.shippingAddress.trim().isEmpty
                   ? 'Tidak tersedia'
                   : order.shippingAddress,
             ),
+
+            if (order.cancellationStatus == 'requested') ...[
+              const SizedBox(height: 12),
+              _CancellationRequestPanel(order: order, controller: controller),
+            ],
+
+            if (order.cancellationStatus == 'approved') ...[
+              const SizedBox(height: 12),
+              const _CancellationStatusNotice(
+                message: 'Permintaan pembatalan telah disetujui.',
+                icon: Icons.check_circle_outline,
+              ),
+            ],
+
+            if (order.cancellationStatus == 'rejected') ...[
+              const SizedBox(height: 12),
+              const _CancellationStatusNotice(
+                message:
+                    'Permintaan pembatalan telah ditolak. '
+                    'Pesanan tetap berjalan.',
+                icon: Icons.info_outline,
+              ),
+            ],
+
             const SizedBox(height: 8),
             const Divider(color: AppColors.borderSand),
             const SizedBox(height: 8),
@@ -588,8 +595,11 @@ class _OrderDetailSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
+
             for (final item in order.items) _ItemRow(item: item),
+
             const Divider(color: AppColors.borderSand),
+
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
@@ -615,9 +625,11 @@ class _OrderDetailSheet extends StatelessWidget {
                 ],
               ),
             ),
+
             const SizedBox(height: 8),
+
             if (actions.isEmpty)
-              _FinalNote(status: status)
+              _FinalNote(status: orderStatus)
             else
               for (final target in actions)
                 Padding(
@@ -661,6 +673,214 @@ class _OrderDetailSheet extends StatelessWidget {
   }
 }
 
+// Panel permintaan pembatalan buyer
+
+class _CancellationRequestPanel extends StatelessWidget {
+  const _CancellationRequestPanel({
+    required this.order,
+    required this.controller,
+  });
+
+  final OrderModel order;
+  final SellerOrderListController controller;
+
+  Future<void> _respond(BuildContext context, {required bool approved}) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(approved ? 'Setujui pembatalan?' : 'Tolak pembatalan?'),
+        content: Text(
+          approved
+              ? 'Pesanan akan dibatalkan. Stok produk akan dikembalikan.'
+              : 'Permintaan pembatalan buyer akan ditolak. '
+                    'Pesanan tetap berjalan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Kembali'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: approved
+                  ? AppColors.heritageBrown
+                  : AppColors.error,
+            ),
+            child: Text(approved ? 'Setujui' : 'Tolak'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    final result = await controller.respondToCancellation(
+      order,
+      approved: approved,
+    );
+
+    if (!context.mounted) return;
+
+    final message = result.isSuccess
+        ? (result.warning ??
+              (approved
+                  ? 'Permintaan pembatalan disetujui.'
+                  : 'Permintaan pembatalan ditolak.'))
+        : (result.message ?? 'Gagal memproses permintaan.');
+
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: Duration(seconds: result.warning != null ? 8 : 4),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = order.cancellationReason?.trim();
+    final canRespond = controller.canRespondToCancellation(order);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.ivoryCream,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderSand),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: AppColors.heritageBrown,
+                size: 20,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Permintaan Pembatalan',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.charcoal,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Alasan dari pembeli',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.mutedBrown,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            reason == null || reason.isEmpty
+                ? 'Tidak ada alasan yang diberikan.'
+                : reason,
+            style: const TextStyle(fontSize: 14, color: AppColors.charcoal),
+          ),
+          const SizedBox(height: 10),
+          _InfoRow(
+            label: 'Waktu pengajuan',
+            value: _formatDateTime(order.cancellationRequestedAt),
+          ),
+
+          if (!canRespond) ...[
+            const SizedBox(height: 10),
+            const _CancellationStatusNotice(
+              message:
+                  'Status pesanan sudah berubah. '
+                  'Pengajuan ini tidak dapat diproses.',
+              icon: Icons.warning_amber_rounded,
+            ),
+          ] else ...[
+            const SizedBox(height: 14),
+            Obx(() {
+              final busy = controller.busyOrderId.value != null;
+
+              return Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () => _respond(context, approved: false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        side: const BorderSide(color: AppColors.error),
+                        minimumSize: const Size.fromHeight(44),
+                      ),
+                      child: const Text('Tolak'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: busy
+                          ? null
+                          : () => _respond(context, approved: true),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(44),
+                      ),
+                      child: const Text('Setujui'),
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CancellationStatusNotice extends StatelessWidget {
+  const _CancellationStatusNotice({required this.message, required this.icon});
+
+  final String message;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.ivoryCream,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderSand),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppColors.heritageBrown, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(fontSize: 13, color: AppColors.charcoal),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Informasi pesanan
+
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.label,
@@ -674,12 +894,8 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    final valueStyle = textTheme.bodyMedium?.copyWith(
-      fontSize: 14,
-      color: AppColors.charcoal,
-    );
+    final valueStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontSize: 14, color: AppColors.charcoal);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -688,10 +904,8 @@ class _InfoRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: textTheme.bodySmall?.copyWith(
-              fontSize: 12,
-              color: AppColors.mutedBrown,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(fontSize: 12, color: AppColors.mutedBrown),
           ),
           const SizedBox(height: 2),
           selectable
@@ -724,7 +938,7 @@ class _ItemRow extends StatelessWidget {
             child: Container(
               width: _imageSize,
               height: _imageSize,
-              color: AppColors.warmSand,
+              color: AppColors.ivoryCream,
               child: AppNetworkImage(
                 url: item.imageUrl,
                 width: _imageSize,
@@ -773,7 +987,6 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-/// Keterangan bila tidak ada aksi yang tersedia (status akhir/tidak dikenal).
 class _FinalNote extends StatelessWidget {
   const _FinalNote({required this.status});
 
@@ -781,7 +994,7 @@ class _FinalNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = switch (status) {
+    final message = switch (status) {
       SellerOrderStatus.completed =>
         'Pesanan selesai. Status tidak dapat diubah lagi.',
       SellerOrderStatus.cancelled =>
@@ -792,8 +1005,9 @@ class _FinalNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.warmSand,
+        color: AppColors.ivoryCream,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderSand),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -802,11 +1016,9 @@ class _FinalNote extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontSize: 12,
-                color: AppColors.charcoal,
-              ),
+              message,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontSize: 12, color: AppColors.charcoal),
             ),
           ),
         ],
@@ -815,7 +1027,8 @@ class _FinalNote extends StatelessWidget {
   }
 }
 
-// Dialog pembatalan
+// Dialog pembatalan langsung oleh seller
+
 class _CancelOrderDialog extends StatefulWidget {
   const _CancelOrderDialog({required this.order});
 
@@ -837,14 +1050,17 @@ class _CancelOrderDialogState extends State<_CancelOrderDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Pesanan #${_shortId(widget.order.id)} akan dibatalkan dan tidak '
-            'dapat diaktifkan kembali.',
+            'Pesanan #${_shortId(widget.order.id)} akan dibatalkan '
+            'dan tidak dapat diaktifkan kembali.',
           ),
           const SizedBox(height: 8),
           CheckboxListTile(
             value: _restoreStock,
-            onChanged: (value) =>
-                setState(() => _restoreStock = value ?? true),
+            onChanged: (value) {
+              setState(() {
+                _restoreStock = value ?? true;
+              });
+            },
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: const Text('Kembalikan stok produk'),

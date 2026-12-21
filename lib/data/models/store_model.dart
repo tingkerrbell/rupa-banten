@@ -51,8 +51,20 @@ class StoreModel {
 
   static DateTime? _parseDate(dynamic value) {
     if (value == null) return null;
+
     if (value is DateTime) return value;
-    if (value is String) return DateTime.tryParse(value);
+
+    if (value is String) {
+      return DateTime.tryParse(value);
+    }
+
+    try {
+      final result = value.toDate();
+      if (result is DateTime) return result;
+    } catch (_) {
+      return null;
+    }
+
     return null;
   }
 }

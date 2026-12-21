@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/services/supabase_storage_service.dart';
-import '../../core/services/local_storage_service.dart';
+
 import '../../core/services/notification_service.dart';
 import '../../core/services/cart_sync_service.dart';
 
@@ -27,9 +27,12 @@ import '../../data/providers/local/connectivity_plus.dart';
 import '../../data/providers/local/sqlite_provider.dart';
 
 import '../../presentation/controller/auth_controller.dart';
+import '../../presentation/controller/notification_controller.dart';
 
 import '../../data/repositories/device_repository.dart';
 import '../../data/repositories/implementations/firestore_device_repository.dart';
+import '../../data/repositories/notification_repository.dart';
+import '../../data/repositories/implementations/firestore_notification_repository.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -43,27 +46,31 @@ class InitialBinding extends Bindings {
       }),
     );
 
-    Get.putAsync<LocalStorageService>(
-      () => LocalStorageService().init(),
-      permanent: true,
-    );
-
     Get.put<SupabaseStorageService>(SupabaseStorageService(), permanent: true);
 
     // Repositories
     Get.lazyPut<AuthRepository>(() => FirebaseAuthRepository(), fenix: true);
 
     Get.lazyPut<ProductRepository>(
-      () => FirestoreProductRepository(),
+      () => FirestoreProductRepository(
+        sqliteProvider: Get.find<SQLiteProvider>(),
+      ),
       fenix: true,
     );
 
-    Get.lazyPut<StoreRepository>(() => FirestoreStoreRepository(), fenix: true);
+    Get.lazyPut<StoreRepository>(
+      () =>
+          FirestoreStoreRepository(sqliteProvider: Get.find<SQLiteProvider>()),
+      fenix: true,
+    );
 
     Get.lazyPut<CartRepository>(() => FirestoreCartRepository(), fenix: true);
 
-    Get.lazyPut<OrderRepository>(() => FirestoreOrderRepository(), fenix: true);
-
+    Get.lazyPut<OrderRepository>(
+      () =>
+          FirestoreOrderRepository(sqliteProvider: Get.find<SQLiteProvider>()),
+      fenix: true,
+    );
     Get.lazyPut<CheckoutRepository>(
       () => FirestoreCheckoutRepository(),
       fenix: true,
@@ -90,5 +97,15 @@ class InitialBinding extends Bindings {
 
     // Global Authentication Controller
     Get.put<AuthController>(AuthController(), permanent: true);
+
+    Get.lazyPut<NotificationRepository>(
+      () => FirestoreNotificationRepository(),
+      fenix: true,
+    );
+
+    Get.lazyPut<NotificationController>(
+      () => NotificationController(),
+      fenix: true,
+    );
   }
 }

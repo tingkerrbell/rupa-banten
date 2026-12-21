@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../presentation/views/notifications/widgets/notification_action_button.dart';
 import '../../../presentation/controller/auth_controller.dart';
 import '../../../core/theme/app_text_style.dart';
 
@@ -17,6 +18,7 @@ class CatalogHeader extends StatelessWidget {
       foregroundColor: s.onPrimary,
       surfaceTintColor: Colors.transparent,
       actions: [
+        const NotificationActionButton(),
         IconButton(
           tooltip: 'Keluar',
           icon: const Icon(Icons.logout),
@@ -28,7 +30,13 @@ class CatalogHeader extends StatelessWidget {
         title: Text(
           'Rupa Banten',
           style: titleStyle(size: 23, c: Colors.white).copyWith(
-            shadows: const [Shadow(color: Colors.black54, blurRadius: 6, offset: Offset(1, 2))],
+            shadows: const [
+              Shadow(
+                color: Colors.black54,
+                blurRadius: 6,
+                offset: Offset(1, 2),
+              ),
+            ],
           ),
         ),
         background: Container(
@@ -43,7 +51,11 @@ class CatalogHeader extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 52),
           child: Text(
             'Karya pilihan pengrajin & UMKM lokal Banten,\nlangsung ke tanganmu.',
-            style: bodyStyle(size: 13, c: s.onPrimary.withOpacity(0.9), h: 1.35),
+            style: bodyStyle(
+              size: 13,
+              c: s.onPrimary.withOpacity(0.9),
+              h: 1.35,
+            ),
           ),
         ),
       ),
@@ -55,15 +67,24 @@ class CatalogHeader extends StatelessWidget {
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Keluar akun?', style: titleStyle(size: 21)),
-        content: Text('Kamu perlu masuk lagi untuk berbelanja.', style: bodyStyle(size: 14)),
+        content: Text(
+          'Kamu perlu masuk lagi untuk berbelanja.',
+          style: bodyStyle(size: 14),
+        ),
         actions: [
-          TextButton(onPressed: Get.back, child: Text('Batal', style: bodyStyle(w: FontWeight.w700))),
+          TextButton(
+            onPressed: Get.back,
+            child: Text('Batal', style: bodyStyle(w: FontWeight.w700)),
+          ),
           FilledButton(
             onPressed: () {
               Get.back();
               Get.find<AuthController>().signOut();
             },
-            child: Text('Keluar', style: bodyStyle(c: Colors.white, w: FontWeight.w800)),
+            child: Text(
+              'Keluar',
+              style: bodyStyle(c: Colors.white, w: FontWeight.w800),
+            ),
           ),
         ],
       ),

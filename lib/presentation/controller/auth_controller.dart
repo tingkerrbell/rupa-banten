@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/theme/app_colors.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -72,8 +74,33 @@ class AuthController extends GetxController {
 
       debugPrint('Device unregistered for user: ${user.uid}');
     } catch (e) {
-      // Device cleanup failure should not block logout.
       debugPrint('Remove device error: $e');
+    }
+  }
+
+  // Proses tambahan tidak boleh menggagalkan autentikasi.
+  void _runPostAuthTasks(UserModel user) {
+    final id = _notificationService.installationId;
+
+    if (id != null) {
+      unawaited(_saveDevice(user, id));
+    }
+
+    if (user.roles.contains('buyer')) {
+      try {
+        _cartSyncService.startListening(user.uid);
+        unawaited(_syncCartSafely(user.uid));
+      } catch (e) {
+        debugPrint('Start cart sync error: $e');
+      }
+    }
+  }
+
+  Future<void> _syncCartSafely(String uid) async {
+    try {
+      await _cartSyncService.syncCart(uid);
+    } catch (e) {
+      debugPrint('Cart sync error: $e');
     }
   }
 
@@ -85,16 +112,7 @@ class AuthController extends GetxController {
       currentUser.value = user;
 
       if (user != null) {
-        final id = _notificationService.installationId;
-
-        if (id != null) {
-          await _saveDevice(user, id);
-        }
-
-        if (user.roles.contains('buyer')) {
-          _cartSyncService.startListening(user.uid);
-          await _cartSyncService.syncCart(user.uid);
-        }
+        _runPostAuthTasks(user);
       }
     } catch (e) {
       currentUser.value = null;
@@ -108,27 +126,20 @@ class AuthController extends GetxController {
     try {
       isLoading.value = true;
 
+      // Jangan biarkan profil akun lama dipakai ketika login gagal.
+      currentUser.value = null;
+
       final user = await _authRepository.signIn(
         email: email.trim(),
         password: password,
       );
 
       if (user == null) {
-        throw Exception('Data pengguna tidak ditemukan.');
+        throw Exception('Data profil pengguna tidak ditemukan.');
       }
 
       currentUser.value = user;
-
-      final id = _notificationService.installationId;
-
-      if (id != null) {
-        await _saveDevice(user, id);
-      }
-
-      if (user.roles.contains('buyer')) {
-        _cartSyncService.startListening(user.uid);
-        await _cartSyncService.syncCart(user.uid);
-      }
+      _runPostAuthTasks(user);
 
       Get.snackbar(
         'Berhasil',
@@ -136,11 +147,57 @@ class AuthController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
+      currentUser.value = null;
+
       Get.snackbar(
         'Login gagal',
-        e.toString(),
+        e.toString().replaceFirst('Exception: ', ''),
         snackPosition: SnackPosition.BOTTOM,
       );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<UserModel?> signInWithGoogle({
+    String role = 'buyer',
+    bool activateRole = false,
+  }) async {
+    try {
+      isLoading.value = true;
+      currentUser.value = null;
+
+      final user = await _authRepository.signInWithGoogle(
+        role: role,
+        activateRole: activateRole,
+      );
+
+      if (user == null) {
+        throw Exception('Data profil pengguna tidak ditemukan.');
+      }
+
+      currentUser.value = user;
+      _runPostAuthTasks(user);
+
+      Get.snackbar(
+        'Berhasil',
+        'Autentikasi Google berhasil.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.heritageBrown,
+        colorText: AppColors.softWhite,
+      );
+
+      return user;
+    } catch (e) {
+      currentUser.value = null;
+
+      Get.snackbar(
+        'Login gagal',
+        e.toString().replaceFirst('Exception: ', ''),
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return null;
     } finally {
       isLoading.value = false;
     }
@@ -166,30 +223,25 @@ class AuthController extends GetxController {
         throw Exception('Registrasi gagal.');
       }
 
-      currentUser.value = user;
+      // Firebase otomatis login setelah akun dibuat.
+      // Akhiri sesi agar pengguna harus login manual.
+      await _authRepository.signOut();
 
-      final id = _notificationService.installationId;
-
-      if (id != null) {
-        await _saveDevice(user, id);
-      }
-
-      if (user.roles.contains('buyer')) {
-        _cartSyncService.startListening(user.uid);
-        await _cartSyncService.syncCart(user.uid);
-      }
+      currentUser.value = null;
 
       Get.snackbar(
-        'Berhasil',
-        'Akun berhasil dibuat.',
+        'Registrasi berhasil',
+        'Silakan login menggunakan akun yang baru dibuat.',
         snackPosition: SnackPosition.BOTTOM,
       );
 
       return true;
     } catch (e) {
+      currentUser.value = null;
+
       Get.snackbar(
         'Registrasi gagal',
-        e.toString(),
+        e.toString().replaceFirst('Exception: ', ''),
         snackPosition: SnackPosition.BOTTOM,
       );
 
@@ -205,7 +257,11 @@ class AuthController extends GetxController {
 
       final user = currentUser.value;
 
-      await _cartSyncService.stopListening();
+      try {
+        await _cartSyncService.stopListening();
+      } catch (e) {
+        debugPrint('Stop cart sync error: $e');
+      }
 
       if (user != null) {
         await _removeCurrentDevice(user);

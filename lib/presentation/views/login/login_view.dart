@@ -36,11 +36,21 @@ class _LoginViewState extends State<LoginView> {
 
     await _authController.signIn(email: email, password: password);
 
-    if (_authController.currentUser.value != null) {
-      Get.offAllNamed(
-        AppRoutes.homeForRole(_authController.currentUser.value?.activeRole),
-      );
+    if (!mounted) return;
+
+    final user = _authController.currentUser.value;
+
+    if (user != null) {
+      Get.offAllNamed(AppRoutes.homeForRole(user.activeRole));
     }
+  }
+
+  Future<void> _loginWithGoogle() async {
+    final user = await _authController.signInWithGoogle();
+
+    if (!mounted || user == null) return;
+
+    Get.offAllNamed(AppRoutes.homeForRole(user.activeRole));
   }
 
   @override
@@ -52,7 +62,10 @@ class _LoginViewState extends State<LoginView> {
 
   Widget _fieldLabel(String label) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(label, style: bodyStyle(size: 13, w: FontWeight.w700, c: AppColors.charcoal)),
+    child: Text(
+      label,
+      style: bodyStyle(size: 13, w: FontWeight.w700, c: AppColors.charcoal),
+    ),
   );
 
   @override
@@ -80,7 +93,11 @@ class _LoginViewState extends State<LoginView> {
                   Text(
                     'Selamat Datang!',
                     textAlign: TextAlign.center,
-                    style: titleStyle(size: 29, c: AppColors.heritageBrown, w: FontWeight.w700),
+                    style: titleStyle(
+                      size: 29,
+                      c: AppColors.heritageBrown,
+                      w: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 7),
                   Text(
@@ -128,31 +145,101 @@ class _LoginViewState extends State<LoginView> {
                       onPressed: () {
                         // Reset password belum diaktifkan pada versi saat ini.
                       },
-                      style: TextButton.styleFrom(foregroundColor: AppColors.heritageBrown),
-                      child: Text('Lupa Password?', style: bodyStyle(size: 12, w: FontWeight.w700, c: AppColors.heritageBrown)),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.heritageBrown,
+                      ),
+                      child: Text(
+                        'Lupa Password?',
+                        style: bodyStyle(
+                          size: 12,
+                          w: FontWeight.w700,
+                          c: AppColors.heritageBrown,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 13),
                   Obx(
                     () => ElevatedButton(
-                      onPressed: _authController.isLoading.value ? null : _login,
+                      onPressed: _authController.isLoading.value
+                          ? null
+                          : _login,
                       child: _authController.isLoading.value
                           ? const SizedBox(
                               width: 21,
                               height: 21,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.softWhite),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.softWhite,
+                              ),
                             )
                           : const Text('Masuk'),
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'ATAU',
+                          style: bodyStyle(
+                            size: 11,
+                            w: FontWeight.w600,
+                            c: AppColors.mutedBrown,
+                          ),
+                        ),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Obx(
+                    () => OutlinedButton.icon(
+                      onPressed: _authController.isLoading.value
+                          ? null
+                          : _loginWithGoogle,
+                      icon: const Text(
+                        'G',
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF4285F4),
+                        ),
+                      ),
+                      label: const Text('Masuk dengan Google'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.charcoal,
+                        side: BorderSide(
+                          color: AppColors.mutedBrown.withOpacity(0.35),
+                        ),
+                        minimumSize: const Size(double.infinity, 50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 23),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('Belum punya akun? ', style: bodyStyle(size: 12, c: AppColors.mutedBrown)),
+                      Text(
+                        'Belum punya akun? ',
+                        style: bodyStyle(size: 12, c: AppColors.mutedBrown),
+                      ),
                       GestureDetector(
                         onTap: () => Get.toNamed(AppRoutes.register),
-                        child: Text('Daftar', style: bodyStyle(size: 12, w: FontWeight.w800, c: AppColors.heritageBrown)),
+                        child: Text(
+                          'Daftar',
+                          style: bodyStyle(
+                            size: 12,
+                            w: FontWeight.w800,
+                            c: AppColors.heritageBrown,
+                          ),
+                        ),
                       ),
                     ],
                   ),

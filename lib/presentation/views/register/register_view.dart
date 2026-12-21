@@ -32,8 +32,6 @@ class _RegisterViewState extends State<RegisterView> {
         'Perhatian',
         'Semua field wajib diisi.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.heritageBrown,
-        colorText: AppColors.softWhite,
       );
       return;
     }
@@ -43,8 +41,6 @@ class _RegisterViewState extends State<RegisterView> {
         'Perhatian',
         'Password minimal 6 karakter.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.heritageBrown,
-        colorText: AppColors.softWhite,
       );
       return;
     }
@@ -56,16 +52,28 @@ class _RegisterViewState extends State<RegisterView> {
       role: _selectedRole,
     );
 
-    if (success) {
-      Get.offAllNamed(
-        AppRoutes.homeForRole(_authController.currentUser.value?.activeRole),
-      );
+    if (success && mounted) {
+      Get.offAllNamed(AppRoutes.login);
     }
+  }
+
+  Future<void> _registerWithGoogle() async {
+    final user = await _authController.signInWithGoogle(
+      role: _selectedRole,
+      activateRole: true,
+    );
+
+    if (!mounted || user == null) return;
+
+    Get.offAllNamed(AppRoutes.homeForRole(user.activeRole));
   }
 
   Widget _fieldLabel(String label) => Padding(
     padding: const EdgeInsets.only(bottom: 7),
-    child: Text(label, style: bodyStyle(size: 13, w: FontWeight.w700, c: AppColors.charcoal)),
+    child: Text(
+      label,
+      style: bodyStyle(size: 13, w: FontWeight.w700, c: AppColors.charcoal),
+    ),
   );
 
   Widget _buildRoleOption({
@@ -96,7 +104,9 @@ class _RegisterViewState extends State<RegisterView> {
               width: 43,
               height: 43,
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.warmSand : const Color(0xFFF7F3EF),
+                color: isSelected
+                    ? AppColors.warmSand
+                    : const Color(0xFFF7F3EF),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: AppColors.heritageBrown, size: 21),
@@ -106,16 +116,32 @@ class _RegisterViewState extends State<RegisterView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: bodyStyle(size: 14, w: FontWeight.w800, c: AppColors.charcoal)),
+                  Text(
+                    title,
+                    style: bodyStyle(
+                      size: 14,
+                      w: FontWeight.w800,
+                      c: AppColors.charcoal,
+                    ),
+                  ),
                   const SizedBox(height: 3),
-                  Text(description, style: bodyStyle(size: 11, c: AppColors.mutedBrown, h: 1.35)),
+                  Text(
+                    description,
+                    style: bodyStyle(
+                      size: 11,
+                      c: AppColors.mutedBrown,
+                      h: 1.35,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Icon(
               isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
-              color: isSelected ? AppColors.heritageBrown : AppColors.borderSand,
+              color: isSelected
+                  ? AppColors.heritageBrown
+                  : AppColors.borderSand,
               size: 21,
             ),
           ],
@@ -137,7 +163,10 @@ class _RegisterViewState extends State<RegisterView> {
     return Scaffold(
       backgroundColor: AppColors.softWhite,
       appBar: AppBar(
-        title: Text('Daftar Akun', style: titleStyle(size: 20, c: AppColors.heritageBrown)),
+        title: Text(
+          'Daftar Akun',
+          style: titleStyle(size: 20, c: AppColors.heritageBrown),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Get.back(),
@@ -165,13 +194,22 @@ class _RegisterViewState extends State<RegisterView> {
                   Text(
                     'Bergabung dengan\nRupa Banten',
                     textAlign: TextAlign.center,
-                    style: titleStyle(size: 26, c: AppColors.heritageBrown, w: FontWeight.w700, h: 1.12),
+                    style: titleStyle(
+                      size: 26,
+                      c: AppColors.heritageBrown,
+                      w: FontWeight.w700,
+                      h: 1.12,
+                    ),
                   ),
                   const SizedBox(height: 7),
                   Text(
                     'Buat akun untuk mulai menjelajahi produk lokal Banten.',
                     textAlign: TextAlign.center,
-                    style: bodyStyle(size: 12, c: AppColors.mutedBrown, h: 1.45),
+                    style: bodyStyle(
+                      size: 12,
+                      c: AppColors.mutedBrown,
+                      h: 1.45,
+                    ),
                   ),
                   const SizedBox(height: 27),
                   _fieldLabel('Nama Lengkap'),
@@ -234,24 +272,84 @@ class _RegisterViewState extends State<RegisterView> {
                   const SizedBox(height: 24),
                   Obx(
                     () => ElevatedButton(
-                      onPressed: _authController.isLoading.value ? null : _register,
+                      onPressed: _authController.isLoading.value
+                          ? null
+                          : _register,
                       child: _authController.isLoading.value
                           ? const SizedBox(
                               width: 21,
                               height: 21,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.softWhite),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.softWhite,
+                              ),
                             )
                           : const Text('Daftar'),
                     ),
                   ),
                   const SizedBox(height: 18),
                   Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'ATAU',
+                          style: bodyStyle(
+                            size: 11,
+                            w: FontWeight.w600,
+                            c: AppColors.mutedBrown,
+                          ),
+                        ),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Obx(
+                    () => OutlinedButton.icon(
+                      onPressed: _authController.isLoading.value
+                          ? null
+                          : _registerWithGoogle,
+                      icon: const Text(
+                        'G',
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF4285F4),
+                        ),
+                      ),
+                      label: const Text('Daftar dengan Google'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.charcoal,
+                        side: BorderSide(
+                          color: AppColors.mutedBrown.withOpacity(0.35),
+                        ),
+                        minimumSize: const Size(double.infinity, 50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('Sudah punya akun? ', style: bodyStyle(size: 12, c: AppColors.mutedBrown)),
+                      Text(
+                        'Sudah punya akun? ',
+                        style: bodyStyle(size: 12, c: AppColors.mutedBrown),
+                      ),
                       GestureDetector(
                         onTap: () => Get.offNamed(AppRoutes.login),
-                        child: Text('Masuk', style: bodyStyle(size: 12, w: FontWeight.w800, c: AppColors.heritageBrown)),
+                        child: Text(
+                          'Masuk',
+                          style: bodyStyle(
+                            size: 12,
+                            w: FontWeight.w800,
+                            c: AppColors.heritageBrown,
+                          ),
+                        ),
                       ),
                     ],
                   ),

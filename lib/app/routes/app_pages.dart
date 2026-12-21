@@ -4,7 +4,7 @@ import '../bindings/seller_dashboard_binding.dart';
 import '../bindings/seller_store_form_binding.dart';
 import '../bindings/seller_product_list_binding.dart';
 import '../bindings/seller_product_form_binding.dart';
-import '../bindings/seller_order_list_binding.dart'; 
+import '../bindings/seller_order_list_binding.dart';
 import '../bindings/chat_list_binding.dart';
 import '../bindings/chat_room_binding.dart';
 import '../../presentation/views/splash/splash_view.dart';
@@ -34,6 +34,8 @@ import '../../presentation/views/seller/seller_store_form_view.dart';
 import '../../presentation/views/seller/seller_product_list_view.dart';
 import '../../presentation/views/seller/seller_product_form_view.dart';
 import '../../presentation/views/seller/seller_order_list_view.dart';
+import '../bindings/notification_binding.dart';
+import '../../presentation/views/notifications/notification_view.dart';
 
 import 'app_routes.dart';
 
@@ -42,9 +44,8 @@ abstract final class AppPages {
     GetPage(name: AppRoutes.splash, page: () => const SplashView()),
     GetPage(name: AppRoutes.login, page: () => const LoginView()),
     GetPage(name: AppRoutes.register, page: () => const RegisterView()),
-    
-    // Temporary buyer pages for navigation testing.
-        // Buyer pages
+
+    // Buyer pages
     GetPage(
       name: AppRoutes.home,
       page: () => const CatalogView(),
@@ -72,7 +73,9 @@ abstract final class AppPages {
     GetPage(
       name: AppRoutes.storeDetail,
       page: () => const StoreDetailView(),
-      binding: BindingsBuilder(() => Get.lazyPut(() => StoreDetailController())),
+      binding: BindingsBuilder(
+        () => Get.lazyPut(() => StoreDetailController()),
+      ),
     ),
     GetPage(
       name: AppRoutes.productDetail,
@@ -83,10 +86,7 @@ abstract final class AppPages {
       name: AppRoutes.cart,
       page: () => const CartView(),
       binding: BindingsBuilder(() {
-        Get.lazyPut<CartController>(
-          () => CartController(),
-          fenix: true,
-        );
+        Get.lazyPut<CartController>(() => CartController(), fenix: true);
       }),
     ),
     GetPage(
@@ -95,7 +95,7 @@ abstract final class AppPages {
       binding: BindingsBuilder(() => Get.lazyPut(() => CheckoutController())),
     ),
     GetPage(
-    name: AppRoutes.sellerDashboard,
+      name: AppRoutes.sellerDashboard,
       page: () => const SellerDashboardView(),
       binding: SellerDashboardBinding(),
     ),
@@ -119,7 +119,7 @@ abstract final class AppPages {
       page: () => const SellerOrderListView(),
       binding: SellerOrderListBinding(),
     ),
-        GetPage(
+    GetPage(
       name: AppRoutes.chats,
       page: () => const ChatListView(),
       binding: ChatListBinding(),
@@ -129,17 +129,13 @@ abstract final class AppPages {
       page: () => const ChatRoomView(),
       binding: ChatRoomBinding(),
     ),
+    GetPage(name: AppRoutes.orders, page: () => const OrdersView()),
+    GetPage(name: AppRoutes.orderDetail, page: () => const OrderDetailView()),
+    GetPage(name: AppRoutes.profile, page: () => const DummyProfilePage()),
     GetPage(
-      name: AppRoutes.orders,
-      page: () => const OrdersView(),
+      name: AppRoutes.notifications,
+      page: () => const NotificationView(),
+      binding: NotificationBinding(),
     ),
-    GetPage(
-      name: AppRoutes.orderDetail, 
-      page: () => const OrderDetailView()
-    ),
-    GetPage(
-      name: AppRoutes.profile, 
-      page: () => const DummyProfilePage()
-      ),
   ];
 }

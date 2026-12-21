@@ -1,4 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart'; // untuk Timestamp
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class OrderItemModel {
   final String productId;
@@ -50,6 +51,12 @@ class OrderModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
+  // Cancellation information
+  final String cancellationStatus;
+  final String? cancellationReason;
+  final DateTime? cancellationRequestedAt;
+  final DateTime? cancellationRespondedAt;
+
   const OrderModel({
     required this.checkoutId,
     required this.id,
@@ -63,6 +70,10 @@ class OrderModel {
     this.status = 'pending',
     this.createdAt,
     this.updatedAt,
+    this.cancellationStatus = 'none',
+    this.cancellationReason,
+    this.cancellationRequestedAt,
+    this.cancellationRespondedAt,
   });
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -74,8 +85,9 @@ class OrderModel {
       storeId: json['storeId'] as String? ?? '',
       items: (json['items'] as List<dynamic>? ?? [])
           .map(
-            (item) =>
-                OrderItemModel.fromJson(Map<String, dynamic>.from(item as Map)),
+            (item) => OrderItemModel.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ),
           )
           .toList(),
       subtotal: json['subtotal'] as num? ?? 0,
@@ -84,6 +96,13 @@ class OrderModel {
       status: json['status'] as String? ?? 'pending',
       createdAt: _parseDate(json['createdAt']),
       updatedAt: _parseDate(json['updatedAt']),
+      cancellationStatus:
+          json['cancellationStatus'] as String? ?? 'none',
+      cancellationReason: json['cancellationReason'] as String?,
+      cancellationRequestedAt:
+          _parseDate(json['cancellationRequestedAt']),
+      cancellationRespondedAt:
+          _parseDate(json['cancellationRespondedAt']),
     );
   }
 
@@ -101,6 +120,14 @@ class OrderModel {
       'status': status,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
+
+      // Cancellation information
+      'cancellationStatus': cancellationStatus,
+      'cancellationReason': cancellationReason,
+      'cancellationRequestedAt':
+          cancellationRequestedAt?.toIso8601String(),
+      'cancellationRespondedAt':
+          cancellationRespondedAt?.toIso8601String(),
     };
   }
 
