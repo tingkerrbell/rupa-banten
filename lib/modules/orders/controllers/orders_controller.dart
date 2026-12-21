@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../../../data/models/notification_model.dart';
 import '../../../data/models/order_model.dart';
+import '../../../data/repositories/notification_repository.dart';
 import '../../../data/repositories/order_repository.dart';
 import '../../../presentation/controller/auth_controller.dart';
 
@@ -166,7 +168,11 @@ class OrdersController extends GetxController {
         return;
       }
 
+      // Ubah status pesanan terlebih dahulu.
       await _repo.updateOrderStatus(orderId: latest.id, status: 'completed');
+
+      // Kirim notifikasi kepada seller setelah update berhasil.
+      await _notifySellerReceived(latest);
 
       await load();
 
@@ -182,6 +188,31 @@ class OrdersController extends GetxController {
       );
     } finally {
       busyOrderId.value = '';
+    }
+  }
+
+  Future<void> _notifySellerReceived(OrderModel order) async {
+    try {
+      final now = DateTime.now();
+
+      await Get.find<NotificationRepository>()
+          .createNotification(
+            uid: order.sellerId,
+            notification: NotificationModel(
+              id: 'received_${order.id}_${now.microsecondsSinceEpoch}',
+              title: 'Pesanan Telah Diterima',
+              body: 'Buyer telah mengonfirmasi bahwa pesanan sudah diterima.',
+              type: 'order_received',
+              targetRole: 'seller',
+              referenceId: order.id,
+              isRead: false,
+              createdAt: now,
+            ),
+          )
+          .timeout(const Duration(seconds: 10));
+    } catch (e, st) {
+      // Kegagalan notifikasi tidak membatalkan pesanan yang sudah selesai.
+      debugPrint('ORDER RECEIVED NOTIFICATION ERROR: $e\n$st');
     }
   }
 }
