@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../models/order_model.dart';
 import '../../providers/local/sqlite_provider.dart';
 import '../../providers/remote/firestore_provider.dart';
@@ -52,10 +55,15 @@ class FirestoreOrderRepository implements OrderRepository {
         return OrderModel.fromJson({...doc.data(), 'id': doc.id});
       }).toList();
 
-      await _sqliteProvider.cacheOrders(orders);
+      try {
+        await _sqliteProvider.cacheOrders(orders);
+      } catch (e) {
+        debugPrint('CACHE ORDERS FAILED (non-fatal): $e');
+      }
 
       return orders;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('GET ORDERS BY BUYER FAILED: $e');
       return _sqliteProvider.getCachedOrders(buyerId: buyerId);
     }
   }
@@ -72,10 +80,17 @@ class FirestoreOrderRepository implements OrderRepository {
         return OrderModel.fromJson({...doc.data(), 'id': doc.id});
       }).toList();
 
-      await _sqliteProvider.cacheOrders(orders);
+      // Cache = best effort. Kegagalan cache tidak boleh membuat data fresh
+      // dibuang dan dikembalikan ke cache lama.
+      try {
+        await _sqliteProvider.cacheOrders(orders);
+      } catch (e) {
+        debugPrint('CACHE ORDERS FAILED (non-fatal): $e');
+      }
 
       return orders;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('GET ORDERS BY SELLER FAILED: $e');
       return _sqliteProvider.getCachedOrders(sellerId: sellerId);
     }
   }
@@ -94,10 +109,15 @@ class FirestoreOrderRepository implements OrderRepository {
         'id': snapshot.id,
       });
 
-      await _sqliteProvider.cacheOrders([order]);
+      try {
+        await _sqliteProvider.cacheOrders([order]);
+      } catch (e) {
+        debugPrint('CACHE ORDER FAILED (non-fatal): $e');
+      }
 
       return order;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('GET ORDER BY ID FAILED: $e');
       return _sqliteProvider.getCachedOrderById(orderId);
     }
   }
