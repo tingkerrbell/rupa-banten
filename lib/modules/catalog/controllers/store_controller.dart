@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../../../presentation/views/seller/utils/store_location_helper.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/utils/store_dummy_location.dart';
 import '../../../data/models/product_model.dart';
@@ -39,21 +40,27 @@ class StoreListController extends GetxController {
     isLoading.value = false;
   }
 
-    Future<void> urutkanByJarak() async {
+  Future<void> urutkanByJarak() async {
     final me = await _loc.getLocation();
     userLoc.value = me;
     debugPrint('STORE USER LOC: ${me.lat}, ${me.lng} (real: ${me.isReal})');
 
     final d = <String, double>{};
     for (final s in stores) {
-      final c = coordsFor(s.name);
+      final parsed = StoreLocationHelper.parse(s.address);
+
+      final c = parsed.latitude != null && parsed.longitude != null
+          ? [parsed.latitude!, parsed.longitude!]
+          : coordsFor(s.name);
       debugPrint('STORE "${s.name}" -> coords: $c');
       if (c != null) d[s.id] = _loc.distanceKm(me, c[0], c[1]);
     }
     distances.assignAll(d);
 
-    stores.sort((a, b) =>
-        (d[a.id] ?? double.infinity).compareTo(d[b.id] ?? double.infinity));
+    stores.sort(
+      (a, b) =>
+          (d[a.id] ?? double.infinity).compareTo(d[b.id] ?? double.infinity),
+    );
     stores.refresh();
   }
 }

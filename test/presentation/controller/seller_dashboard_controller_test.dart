@@ -9,8 +9,7 @@ import 'package:rupa_banten/presentation/controller/seller_dashboard_controller.
 
 // ---------------------------------------------------------------------------
 // Fake repository manual (tanpa mockito/mocktail).
-// Hanya method yang dipakai dashboard yang diimplementasikan; sisanya
-// melempar UnimplementedError agar pemakaian tak terduga langsung ketahuan.
+// Hanya method yang dipakai dashboard yang diimplementasikan.
 // ---------------------------------------------------------------------------
 
 class FakeStoreRepository implements StoreRepository {
@@ -118,6 +117,18 @@ class FakeOrderRepository implements OrderRepository {
 
   @override
   Future<void> cancelOrder(String orderId) => throw UnimplementedError();
+
+  @override
+  Future<void> requestCancellation({
+    required String orderId,
+    required String reason,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> respondToCancellation({
+    required String orderId,
+    required bool approved,
+  }) => throw UnimplementedError();
 }
 
 // ---------------------------------------------------------------------------
@@ -239,7 +250,6 @@ void main() {
       expect(controller.pendingOrderCount.value, 0);
       expect(controller.totalOrderCount.value, 0);
       expect(controller.recentOrders, isEmpty);
-      // Produk dan pesanan tidak perlu dimuat bila toko belum ada.
       expect(products.calls, 0);
       expect(orders.calls, 0);
     });

@@ -24,8 +24,6 @@ class _CartViewState extends State<CartView> {
 
     controller = Get.find<CartController>();
 
-    // Jika controller sudah selesai melakukan load sebelumnya,
-    // ambil data terbaru setiap halaman keranjang dibuka.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !controller.isLoading.value) {
         controller.load();
@@ -82,6 +80,37 @@ class _CartViewState extends State<CartView> {
 
         return Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 4,
+              ),
+              child: Row(
+                children: [
+                  Checkbox(
+                    tristate: true,
+                    value: controller.isAllSelected
+                        ? true
+                        : controller.selectedCount == 0
+                            ? false
+                            : null,
+                    onChanged: (value) {
+                      if (value == true) {
+                        controller.selectAll();
+                      } else {
+                        controller.clearSelection();
+                      }
+                    },
+                  ),
+                  const Text('Pilih semua'),
+                  const Spacer(),
+                  Text(
+                    '${controller.selectedCount} barang dipilih',
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
             Expanded(
               child: ListView.builder(
                 itemCount: controller.lines.length,
@@ -91,13 +120,24 @@ class _CartViewState extends State<CartView> {
                   final quantity = line.item.quantity;
 
                   return ListTile(
-                    leading: AppNetworkImage(
-                      url: (product == null ||
-                              product.imageUrls.isEmpty)
-                          ? null
-                          : product.imageUrls.first,
-                      width: 56,
-                      height: 56,
+                    leading: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: controller.isSelected(line),
+                          onChanged: (value) {
+                            controller.toggleSelection(line, value);
+                          },
+                        ),
+                        AppNetworkImage(
+                          url: (product == null ||
+                                  product.imageUrls.isEmpty)
+                              ? null
+                              : product.imageUrls.first,
+                          width: 48,
+                          height: 48,
+                        ),
+                      ],
                     ),
                     title: Text(
                       product?.name ?? 'Produk tidak tersedia',
@@ -113,8 +153,7 @@ class _CartViewState extends State<CartView> {
                               icon: const Icon(
                                 Icons.remove_circle_outline,
                               ),
-                              onPressed: () =>
-                                  controller.ubahJumlah(
+                              onPressed: () => controller.ubahJumlah(
                                 line,
                                 quantity - 1,
                               ),
@@ -124,8 +163,7 @@ class _CartViewState extends State<CartView> {
                               icon: const Icon(
                                 Icons.add_circle_outline,
                               ),
-                              onPressed: () =>
-                                  controller.ubahJumlah(
+                              onPressed: () => controller.ubahJumlah(
                                 line,
                                 quantity + 1,
                               ),
@@ -134,8 +172,7 @@ class _CartViewState extends State<CartView> {
                               icon: const Icon(
                                 Icons.delete_outline,
                               ),
-                              onPressed: () =>
-                                  controller.hapus(line),
+                              onPressed: () => controller.hapus(line),
                             ),
                           ],
                         ),
@@ -150,19 +187,33 @@ class _CartViewState extends State<CartView> {
               child: Column(
                 children: [
                   Text(
-                    'Total: ${rupiah(controller.total)}',
+                    'Total: ${rupiah(controller.selectedTotal)}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ElevatedButton(
-                    onPressed: () async {
-                      await Get.toNamed(AppRoutes.checkout);
-                      controller.load(silent: true);
-                    },
-                    child: const Text('Checkout'),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: controller.selectedCount == 0
+                          ? null
+                          : () async {
+                              final selectedIds =
+                                  controller.selectedProductIds.toList();
+
+                              await Get.toNamed(
+                                AppRoutes.checkout,
+                                arguments: selectedIds,
+                              );
+
+                              await controller.load(silent: true);
+                            },
+                      child: Text(
+                        'Checkout (${controller.selectedCount})',
+                      ),
+                    ),
                   ),
                 ],
               ),
