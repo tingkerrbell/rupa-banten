@@ -24,6 +24,9 @@ import '../../modules/orders/views/order_detail_view.dart';
 import '../../modules/orders/views/orders_view.dart';
 import '../../modules/product/controllers/product_controller.dart';
 import '../../modules/product/views/product_view.dart';
+import '../../modules/chat/controllers/chat_controller.dart';
+import '../../modules/chat/views/chat_list_view.dart';
+import '../../modules/chat/views/chat_room_view.dart';
 
 import '../../presentation/views/seller/seller_dashboard_view.dart';
 import '../../presentation/views/seller/seller_store_form_view.dart';
@@ -92,7 +95,17 @@ abstract final class AppPages {
       binding: BindingsBuilder(() => Get.lazyPut(() => CheckoutController())),
     ),
     GetPage(
-      name: AppRoutes.sellerDashboard,
+      name: AppRoutes.chats,
+      page: () => const ChatListView(),
+      binding: BindingsBuilder(() => Get.lazyPut(() => ChatListController())),
+    ),
+    GetPage(
+      name: AppRoutes.chatRoom,
+      page: () => const ChatRoomView(),
+      binding: BindingsBuilder(() => Get.lazyPut(() => ChatRoomController())),
+    ),
+    GetPage(
+    name: AppRoutes.sellerDashboard,
       page: () => const SellerDashboardView(),
       binding: SellerDashboardBinding(),
     ),
