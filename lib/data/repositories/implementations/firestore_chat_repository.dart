@@ -62,6 +62,7 @@ class FirestoreChatRepository implements ChatRepository {
         'storeId': store,
         'buyerName': safeBuyerName,
         'storeName': safeStoreName,
+        'participants': [buyer, store],
         'lastMessage': '',
         'lastMessageAt': null,
         'lastSenderId': null,
@@ -77,6 +78,7 @@ class FirestoreChatRepository implements ChatRepository {
         storeId: store,
         buyerName: safeBuyerName,
         storeName: safeStoreName,
+        participants: [buyer, store],
         createdAt: DateTime.now(),
       );
     });
@@ -97,18 +99,14 @@ class FirestoreChatRepository implements ChatRepository {
     required String userId,
     required ChatRole role,
   }) {
-    final field = role == ChatRole.buyer ? 'buyerId' : 'sellerId';
-
     return _provider
         .collection(_chats)
-        .where(field, isEqualTo: userId)
+        .where('participants', arrayContains: userId)
         .snapshots()
         .map((snapshot) {
           final chats = <ChatModel>[];
-
           for (final doc in snapshot.docs) {
             final chat = _chatFromDoc(doc);
-
             if (chat != null &&
                 chat.isValid &&
                 chat.isParticipant(userId) &&
@@ -116,7 +114,6 @@ class FirestoreChatRepository implements ChatRepository {
               chats.add(chat);
             }
           }
-
           chats.sort(_compareNewestFirst);
           return chats;
         });
@@ -156,9 +153,7 @@ class FirestoreChatRepository implements ChatRepository {
     }
 
     final chatRef = _provider.document('$_chats/$chatId');
-    final messageRef = _provider
-        .collection('$_chats/$chatId/$_messages')
-        .doc();
+    final messageRef = _provider.collection('$_chats/$chatId/$_messages').doc();
 
     // Penghitung belum dibaca milik pihak lawan.
     final counterField = senderRole == ChatRole.buyer
@@ -204,8 +199,8 @@ class FirestoreChatRepository implements ChatRepository {
     });
   }
 
-   // Konversi dokumen
-   ChatModel? _chatFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+  // Konversi dokumen
+  ChatModel? _chatFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data();
     if (data == null) return null;
 

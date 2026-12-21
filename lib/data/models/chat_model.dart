@@ -15,12 +15,14 @@ class ChatModel {
     this.unreadByBuyer = 0,
     this.unreadBySeller = 0,
     this.createdAt,
+    this.participants = const [],
   });
 
   final String id;
   final String buyerId;
   final String sellerId;
   final String storeId;
+  final List<String> participants;
 
   /// Nama disalin saat chat dibuat (profil pengguna lain tidak dapat dibaca).
   final String buyerName;
@@ -59,6 +61,9 @@ class ChatModel {
       unreadByBuyer: _count(map['unreadByBuyer']),
       unreadBySeller: _count(map['unreadBySeller']),
       createdAt: _date(map['createdAt']),
+      participants: (map['participants'] is List)
+          ? List<String>.from((map['participants'] as List).whereType<String>())
+          : const [],
     );
   }
 
@@ -73,9 +78,9 @@ class ChatModel {
   /// Sudah ada minimal satu pesan.
   bool get hasMessages => lastMessage.trim().isNotEmpty;
 
-  bool isParticipant(String uid) => uid == buyerId || uid == sellerId;
+  bool isParticipant(String uid) =>
+      uid == buyerId || uid == sellerId || participants.contains(uid);
 
-  /// Peran [uid] dalam chat ini, atau null bila bukan peserta.
   ChatRole? roleOf(String uid) {
     if (uid.isEmpty) return null;
     if (uid == buyerId) return ChatRole.buyer;
