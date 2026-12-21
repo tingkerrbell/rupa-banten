@@ -8,7 +8,6 @@ import '../bindings/seller_order_list_binding.dart';
 import '../../presentation/views/splash/splash_view.dart';
 import '../../presentation/views/login/login_view.dart';
 import '../../presentation/views/register/register_view.dart';
-import '../../presentation/views/dummy/dummy_page.dart';
 
 import '../../modules/cart/controllers/cart_controller.dart';
 import '../../modules/cart/views/cart_view.dart';
