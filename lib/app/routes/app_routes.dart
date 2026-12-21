@@ -23,8 +23,6 @@ abstract final class AppRoutes {
   static const sellerProducts = '/seller-products';
   static const sellerProductForm = '/seller-product-form';
   static const sellerOrders = '/seller-orders';
-  static const chats = '/chats';
-  static const chatRoom = '/chat-room';
 
   // Role-based destination
   static String homeForRole(String? role) {
