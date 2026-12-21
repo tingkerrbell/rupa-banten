@@ -553,6 +553,36 @@ class _OrderDetailSheet extends StatelessWidget {
             const SizedBox(height: 16),
             _InfoRow(label: 'ID Pesanan', value: order.id, selectable: true),
             _InfoRow(label: 'Tanggal', value: _formatDateTime(order.createdAt)),
+
+            const SizedBox(height: 8),
+            const Divider(color: AppColors.borderSand),
+            const SizedBox(height: 8),
+
+            Text(
+              'Informasi Penerima',
+              style: textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.charcoal,
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            _InfoRow(
+              label: 'Nama Penerima',
+              value: order.receiverName?.trim().isNotEmpty == true
+                  ? order.receiverName!.trim()
+                  : 'Tidak tersedia',
+            ),
+
+            _InfoRow(
+              label: 'Nomor Telepon',
+              value: order.receiverPhone?.trim().isNotEmpty == true
+                  ? order.receiverPhone!.trim()
+                  : 'Tidak tersedia',
+              selectable: true,
+            ),
+
             _InfoRow(
               label: 'Alamat Pengiriman',
               value: order.shippingAddress.trim().isEmpty
