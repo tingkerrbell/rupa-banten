@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../models/order_model.dart';
@@ -18,9 +17,7 @@ class FirestoreOrderRepository implements OrderRepository {
 
   static const String _collection = 'orders';
 
-  // =========================
   // CACHE HELPERS
-  // =========================
 
   Future<void> _refreshCachedOrder(String orderId) async {
     try {
@@ -39,9 +36,7 @@ class FirestoreOrderRepository implements OrderRepository {
     }
   }
 
-  // =========================
   // GET ORDERS
-  // =========================
 
   @override
   Future<List<OrderModel>> getOrdersByBuyer(String buyerId) async {
@@ -122,9 +117,7 @@ class FirestoreOrderRepository implements OrderRepository {
     }
   }
 
-  // =========================
   // CREATE ORDER
-  // =========================
 
   @override
   Future<void> createOrder(OrderModel order) async {
@@ -133,9 +126,7 @@ class FirestoreOrderRepository implements OrderRepository {
     await _sqliteProvider.cacheOrders([order]);
   }
 
-  // =========================
   // UPDATE ORDER
-  // =========================
 
   @override
   Future<void> updateOrderStatus({
