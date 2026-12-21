@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -170,10 +169,7 @@ class OrderDetailView extends StatelessWidget {
             const Divider(height: 32),
             Text(
               'Total: ${rupiah(order.total)}',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -210,9 +206,7 @@ class OrderDetailView extends StatelessWidget {
                                   : 'Pesanan Sudah Diterima',
                             ),
                             style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
                           ),
                         ),
@@ -288,6 +282,7 @@ class _CancellationReasonDialogState extends State<_CancellationReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: const Text('Ajukan Pembatalan'),
       content: Form(
         key: _formKey,
@@ -328,10 +323,7 @@ class _CancellationReasonDialogState extends State<_CancellationReasonDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Kembali'),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Kirim Pengajuan'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Kirim Pengajuan')),
       ],
     );
   }
