@@ -35,13 +35,23 @@ abstract final class StoreLocationHelper {
     double? latitude,
     double? longitude,
   }) {
-    if (label == null || label.isEmpty) return baseAddress;
+    final normalizedLabel = label?.trim() ?? '';
+    final hasCoordinates = latitude != null && longitude != null;
+
+    if (normalizedLabel.isEmpty && !hasCoordinates) {
+      return baseAddress;
+    }
+
+    final effectiveLabel = normalizedLabel.isNotEmpty
+        ? normalizedLabel
+        : 'Lokasi toko';
 
     final block = formatBlock(
-      label: label,
+      label: effectiveLabel,
       latitude: latitude,
       longitude: longitude,
     );
+
     return '$baseAddress$marker$block';
   }
 

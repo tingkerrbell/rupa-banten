@@ -35,7 +35,7 @@ class ProductModel {
       name: json['name'] as String,
       description: json['description'] as String,
       price: json['price'] as num,
-      stock: json['stock'] as int,
+      stock: (json['stock'] as num).toInt(),
       imageUrls: List<String>.from(json['imageUrls'] ?? []),
       categoryId: json['categoryId'] as String,
       isActive: json['isActive'] as bool? ?? true,
@@ -63,8 +63,22 @@ class ProductModel {
 
   static DateTime? _parseDate(dynamic value) {
     if (value == null) return null;
+
     if (value is DateTime) return value;
-    if (value is String) return DateTime.tryParse(value);
+
+    if (value is String) {
+      return DateTime.tryParse(value);
+    }
+
+    // Mendukung Firestore Timestamp tanpa mengikat model
+    // langsung ke implementasi Firebase.
+    try {
+      final result = value.toDate();
+      if (result is DateTime) return result;
+    } catch (_) {
+      return null;
+    }
+
     return null;
   }
 }

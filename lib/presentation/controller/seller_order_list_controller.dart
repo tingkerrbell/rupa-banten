@@ -13,29 +13,22 @@ import '../views/seller/utils/product_form_validator.dart';
 import '../views/seller/utils/seller_order_status.dart';
 import 'auth_controller.dart';
 
-/// Kondisi layar daftar pesanan seller.
 enum SellerOrderListStatus { loading, ready, error }
 
-/// Hasil aksi ubah status pesanan.
 class OrderActionResult {
   const OrderActionResult.success({this.warning})
     : isSuccess = true,
       message = null;
+
   const OrderActionResult.failure(this.message)
     : isSuccess = false,
       warning = null;
 
   final bool isSuccess;
-
-  /// Pesan Indonesia bila gagal.
   final String? message;
-
-  /// Bila status berhasil berubah tetapi ada hal yang perlu diketahui seller
-  /// (mis. stok gagal dikembalikan).
   final String? warning;
 }
 
-/// Controller daftar dan pemrosesan pesanan seller.
 class SellerOrderListController extends GetxController {
   SellerOrderListController({
     OrderRepository? orderRepository,
@@ -60,7 +53,7 @@ class SellerOrderListController extends GetxController {
       'Koneksi lambat. Perubahan mungkin belum tersimpan. '
       'Muat ulang daftar untuk memastikan.';
   static const String updateFailedMessage =
-      'Gagal memperbarui status pesanan. Periksa koneksi lalu coba lagi.';
+      'Gagal memperbarui pesanan. Periksa koneksi lalu coba lagi.';
   static const String notFoundMessage = 'Pesanan tidak ditemukan.';
   static const String noAccessMessage =
       'Anda tidak memiliki akses ke pesanan ini.';
@@ -81,47 +74,59 @@ class SellerOrderListController extends GetxController {
     return Get.find<ConnectivityProvider>().isConnected;
   }
 
-  // State layar.
   final Rx<SellerOrderListStatus> status = SellerOrderListStatus.loading.obs;
   final RxString errorMessage = ''.obs;
   final RxBool isRefreshing = false.obs;
-
-  /// Pesan bila refresh gagal tetapi daftar lama masih ditampilkan.
   final RxnString refreshError = RxnString();
 
-  // Data.
   final RxList<OrderModel> orders = <OrderModel>[].obs;
-
-  /// Filter status. Null = semua pesanan.
   final Rxn<SellerOrderStatus> statusFilter = Rxn<SellerOrderStatus>();
-
-  /// ID pesanan yang sedang diproses aksi. Null = tidak ada.
   final RxnString busyOrderId = RxnString();
 
   bool _isFetching = false;
 
-  /// Pesanan sesuai filter. Panggil di dalam Obx agar reaktif.
   List<OrderModel> get filteredOrders {
     final filter = statusFilter.value;
-    if (filter == null) return orders.toList();
+
+    if (filter == null) {
+      return orders.toList();
+    }
 
     return orders
         .where((order) => SellerOrderStatus.fromCode(order.status) == filter)
         .toList();
   }
 
-  /// Jumlah pesanan per status (null = semua). Panggil di dalam Obx.
   int countFor(SellerOrderStatus? filter) {
-    if (filter == null) return orders.length;
+    if (filter == null) {
+      return orders.length;
+    }
 
     return orders
         .where((order) => SellerOrderStatus.fromCode(order.status) == filter)
         .length;
   }
 
-  /// Aksi yang sah untuk pesanan ini (kosong bila status akhir/tidak dikenal).
   List<SellerOrderStatus> nextActionsFor(OrderModel order) {
-    return SellerOrderStatus.fromCode(order.status).nextStatuses;
+    final current = SellerOrderStatus.fromCode(order.status);
+
+    // Pengajuan pembatalan harus diproses melalui approve/reject.
+    if (order.cancellationStatus == 'requested') {
+      return current.nextStatuses
+          .where((target) => target != SellerOrderStatus.cancelled)
+          .toList();
+    }
+
+    return current.nextStatuses;
+  }
+
+  bool hasPendingCancellation(OrderModel order) {
+    return order.cancellationStatus == 'requested';
+  }
+
+  bool canRespondToCancellation(OrderModel order) {
+    return hasPendingCancellation(order) &&
+        ['pending', 'processing'].contains(order.status);
   }
 
   void setFilter(SellerOrderStatus? filter) {
@@ -134,17 +139,17 @@ class SellerOrderListController extends GetxController {
     unawaited(loadOrders());
   }
 
-  /// Muat ulang dengan layar loading (tombol "Coba Lagi").
   Future<void> retry() => loadOrders();
 
-  /// Muat ulang tanpa mengganti layar (pull-to-refresh).
   Future<void> refreshOrders() => loadOrders(silent: true);
 
   Future<void> loadOrders({bool silent = false}) async {
     if (_isFetching) return;
+
     _isFetching = true;
 
     final keepContent = silent && status.value == SellerOrderListStatus.ready;
+
     refreshError.value = null;
 
     if (keepContent) {
@@ -162,12 +167,16 @@ class SellerOrderListController extends GetxController {
       }
 
       final loaded = await _orderRepository.getOrdersBySeller(uid);
+
       if (isClosed) return;
 
       orders.assignAll([...loaded]..sort(_compareNewestFirst));
+      errorMessage.value = '';
+      refreshError.value = null;
       status.value = SellerOrderListStatus.ready;
     } catch (e) {
       debugPrint('Seller order list: gagal memuat: $e');
+
       if (!isClosed) {
         _fail(
           'Gagal memuat pesanan. Periksa koneksi lalu coba lagi.',
@@ -176,13 +185,14 @@ class SellerOrderListController extends GetxController {
       }
     } finally {
       _isFetching = false;
+
       if (!isClosed) {
         isRefreshing.value = false;
       }
     }
   }
 
-  // Ubah status
+  /// Mengubah status pesanan melalui alur normal seller.
   Future<OrderActionResult> changeStatus(
     OrderModel order,
     SellerOrderStatus target, {
@@ -196,6 +206,7 @@ class SellerOrderListController extends GetxController {
 
     try {
       final uid = _currentUidResolver();
+
       if (uid == null || uid.isEmpty) {
         return const OrderActionResult.failure(sessionMessage);
       }
@@ -204,24 +215,36 @@ class SellerOrderListController extends GetxController {
         return const OrderActionResult.failure(offlineMessage);
       }
 
-      // Selalu pakai data terbaru: status bisa sudah berubah dari perangkat
-      // lain atau sejak daftar dimuat.
       final latest = await _orderRepository
           .getOrderById(order.id)
           .timeout(actionTimeout);
 
       if (latest == null) {
-        orders.removeWhere((o) => o.id == order.id);
+        orders.removeWhere((item) => item.id == order.id);
+
         return const OrderActionResult.failure(notFoundMessage);
       }
+
       if (latest.sellerId != uid) {
         return const OrderActionResult.failure(noAccessMessage);
+      }
+
+      // Pembatalan yang diajukan buyer wajib melalui persetujuan seller.
+      if (target == SellerOrderStatus.cancelled &&
+          latest.cancellationStatus == 'requested') {
+        _replaceInList(latest);
+
+        return const OrderActionResult.failure(
+          'Buyer sudah mengajukan pembatalan. '
+          'Silakan setujui atau tolak pengajuan tersebut.',
+        );
       }
 
       final current = SellerOrderStatus.fromCode(latest.status);
 
       if (!current.canTransitionTo(target)) {
         _replaceInList(latest);
+
         return OrderActionResult.failure(
           'Status pesanan sudah "${current.label}". '
           'Aksi "${target.actionLabel}" tidak dapat dilakukan.',
@@ -232,19 +255,28 @@ class SellerOrderListController extends GetxController {
           .updateOrderStatus(orderId: latest.id, status: target.code)
           .timeout(actionTimeout);
 
-      _replaceInList(_withStatus(latest, target.code, _clock()));
+      final updated = _copyOrder(
+        latest,
+        status: target.code,
+        updatedAt: _clock(),
+      );
+
+      _replaceInList(updated);
 
       if (target == SellerOrderStatus.cancelled && restoreStock) {
         final warning = await _restoreStock(latest, uid);
+
         return OrderActionResult.success(warning: warning);
       }
 
       return const OrderActionResult.success();
     } on TimeoutException catch (e) {
       debugPrint('Seller order list: aksi timeout: $e');
+
       return const OrderActionResult.failure(timeoutMessage);
     } catch (e) {
       debugPrint('Seller order list: aksi gagal: $e');
+
       return const OrderActionResult.failure(updateFailedMessage);
     } finally {
       if (!isClosed) {
@@ -253,7 +285,99 @@ class SellerOrderListController extends GetxController {
     }
   }
 
-  /// Mengembalikan stok setiap produk pada pesanan yang dibatalkan.
+  /// Menyetujui atau menolak permintaan pembatalan dari buyer.
+  Future<OrderActionResult> respondToCancellation(
+    OrderModel order, {
+    required bool approved,
+  }) async {
+    if (busyOrderId.value != null) {
+      return const OrderActionResult.failure(busyMessage);
+    }
+
+    busyOrderId.value = order.id;
+
+    try {
+      final uid = _currentUidResolver();
+
+      if (uid == null || uid.isEmpty) {
+        return const OrderActionResult.failure(sessionMessage);
+      }
+
+      if (!await _isOnline()) {
+        return const OrderActionResult.failure(offlineMessage);
+      }
+
+      final latest = await _orderRepository
+          .getOrderById(order.id)
+          .timeout(actionTimeout);
+
+      if (latest == null) {
+        orders.removeWhere((item) => item.id == order.id);
+
+        return const OrderActionResult.failure(notFoundMessage);
+      }
+
+      if (latest.sellerId != uid) {
+        return const OrderActionResult.failure(noAccessMessage);
+      }
+
+      if (latest.cancellationStatus != 'requested') {
+        _replaceInList(latest);
+
+        return const OrderActionResult.failure(
+          'Permintaan pembatalan sudah diproses atau tidak tersedia.',
+        );
+      }
+
+      if (!['pending', 'processing'].contains(latest.status)) {
+        _replaceInList(latest);
+
+        return const OrderActionResult.failure(
+          'Status pesanan sudah berubah. '
+          'Permintaan tidak dapat diproses.',
+        );
+      }
+
+      await _orderRepository
+          .respondToCancellation(orderId: latest.id, approved: approved)
+          .timeout(actionTimeout);
+
+      final now = _clock();
+
+      final updated = _copyOrder(
+        latest,
+        status: approved ? 'cancelled' : latest.status,
+        updatedAt: now,
+        cancellationStatus: approved ? 'approved' : 'rejected',
+        cancellationRespondedAt: now,
+      );
+
+      _replaceInList(updated);
+
+      // Stok hanya dikembalikan setelah pembatalan disetujui.
+      if (approved) {
+        final warning = await _restoreStock(latest, uid);
+
+        return OrderActionResult.success(warning: warning);
+      }
+
+      return const OrderActionResult.success();
+    } on TimeoutException catch (e) {
+      debugPrint('Seller order list: respons pembatalan timeout: $e');
+
+      return const OrderActionResult.failure(timeoutMessage);
+    } catch (e) {
+      debugPrint('Seller order list: respons pembatalan gagal: $e');
+
+      return const OrderActionResult.failure(updateFailedMessage);
+    } finally {
+      if (!isClosed) {
+        busyOrderId.value = null;
+      }
+    }
+  }
+
+  /// Mengembalikan stok produk dari pesanan yang dibatalkan.
   Future<String?> _restoreStock(OrderModel order, String uid) async {
     final quantities = <String, int>{};
     final names = <String, String>{};
@@ -263,9 +387,10 @@ class SellerOrderListController extends GetxController {
 
       quantities.update(
         item.productId,
-        (qty) => qty + item.quantity,
+        (quantity) => quantity + item.quantity,
         ifAbsent: () => item.quantity,
       );
+
       names[item.productId] = item.productName;
     }
 
@@ -279,15 +404,16 @@ class SellerOrderListController extends GetxController {
             .getProductById(entry.key)
             .timeout(actionTimeout);
 
-        // Produk sudah dihapus: tidak ada stok yang perlu dikembalikan.
-        if (product == null) continue;
+        if (product == null) {
+          failedNames.add(name);
+          continue;
+        }
 
         if (product.sellerId != uid) {
           failedNames.add(name);
           continue;
         }
 
-        // Dibatasi sama dengan batas stok di rules.
         final restored = min(
           product.stock + entry.value,
           ProductFormValidator.maxStock,
@@ -313,32 +439,36 @@ class SellerOrderListController extends GetxController {
             .timeout(actionTimeout);
       } catch (e) {
         debugPrint('Seller order list: stok $name gagal dikembalikan: $e');
+
         failedNames.add(name);
       }
     }
 
     if (failedNames.isEmpty) return null;
 
-    return 'Pesanan dibatalkan, tetapi stok untuk ${failedNames.join(', ')} '
-        'gagal dikembalikan. Perbarui stok secara manual di Kelola Produk.';
+    return 'Pesanan dibatalkan, tetapi stok untuk '
+        '${failedNames.join(', ')} gagal dikembalikan. '
+        'Perbarui stok secara manual di Kelola Produk.';
   }
 
-  
   void _replaceInList(OrderModel updated) {
-    final index = orders.indexWhere((o) => o.id == updated.id);
+    final index = orders.indexWhere((item) => item.id == updated.id);
+
     if (index == -1) return;
+
     orders[index] = updated;
   }
 
-  /// OrderModel tidak punya copyWith, jadi salinan dibuat manual.
-  static OrderModel _withStatus(
-    OrderModel order,
-    String statusCode,
-    DateTime updatedAt,
-  ) {
+  static OrderModel _copyOrder(
+    OrderModel order, {
+    String? status,
+    DateTime? updatedAt,
+    String? cancellationStatus,
+    DateTime? cancellationRespondedAt,
+  }) {
     return OrderModel(
-      checkoutId: order.checkoutId,
       id: order.id,
+      checkoutId: order.checkoutId,
       buyerId: order.buyerId,
       sellerId: order.sellerId,
       storeId: order.storeId,
@@ -346,9 +476,14 @@ class SellerOrderListController extends GetxController {
       subtotal: order.subtotal,
       total: order.total,
       shippingAddress: order.shippingAddress,
-      status: statusCode,
+      status: status ?? order.status,
       createdAt: order.createdAt,
-      updatedAt: updatedAt,
+      updatedAt: updatedAt ?? order.updatedAt,
+      cancellationStatus: cancellationStatus ?? order.cancellationStatus,
+      cancellationReason: order.cancellationReason,
+      cancellationRequestedAt: order.cancellationRequestedAt,
+      cancellationRespondedAt:
+          cancellationRespondedAt ?? order.cancellationRespondedAt,
     );
   }
 
@@ -361,7 +496,6 @@ class SellerOrderListController extends GetxController {
     }
   }
 
-  /// Jika koneksi tidak bisa ditentukan, biarkan aksi dicoba.
   Future<bool> _isOnline() async {
     try {
       return await _connectivityChecker();
@@ -371,12 +505,14 @@ class SellerOrderListController extends GetxController {
     }
   }
 
-  /// Terbaru lebih dulu; tanpa tanggal ditaruh paling akhir.
   static int _compareNewestFirst(OrderModel a, OrderModel b) {
     final aDate = a.createdAt;
     final bDate = b.createdAt;
 
-    if (aDate == null && bDate == null) return a.id.compareTo(b.id);
+    if (aDate == null && bDate == null) {
+      return a.id.compareTo(b.id);
+    }
+
     if (aDate == null) return 1;
     if (bDate == null) return -1;
 
