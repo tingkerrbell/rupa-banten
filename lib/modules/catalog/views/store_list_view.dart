@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
+import '../../../core/widgets/app_page_header.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../core/widgets/app_network_image.dart';
 import '../controllers/store_controller.dart';
@@ -14,11 +14,10 @@ class StoreListView extends GetView<StoreListController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
-      appBar: AppBar(
-        title: const Text('Toko UMKM'),
-        automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFFFAF7F0),
-      ),
+      appBar: const AppPageHeader(
+  title: 'Toko UMKM',
+  icon: Icons.storefront_rounded,
+),
       bottomNavigationBar: const CatalogBottomNav(selectedIndex: 1),
       body: Obx(() {
         if (controller.isLoading.value) {

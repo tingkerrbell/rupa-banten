@@ -70,7 +70,8 @@ flutter:
     - assets/images/rupa_banten_logo.webp
     - assets/images/baduy_weaving.webp
     - assets/images/rupa_banten_logo_splash.webp
-
+    - assets/images/rupa_banten_logo_header.webp
+    
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
