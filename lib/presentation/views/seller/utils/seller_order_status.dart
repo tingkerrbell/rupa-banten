@@ -53,7 +53,7 @@ enum SellerOrderStatus {
   }
 
   // Alur status
-  
+
   /// Status tujuan yang sah dari status ini. Kosong bila sudah akhir atau
   /// tidak dikenal (tidak ada aksi yang boleh ditawarkan).
   List<SellerOrderStatus> get nextStatuses => switch (this) {
@@ -99,7 +99,7 @@ enum SellerOrderStatus {
   bool get isDestructiveAction => this == SellerOrderStatus.cancelled;
 
   // Tampilan
-  
+
   /// Warna semantik utama (untuk titik penanda atau garis tepi badge).
   Color get accentColor {
     switch (this) {

@@ -258,15 +258,15 @@ class SellerStoreFormController extends GetxController {
   }
 
   void onAddressChanged(String value) {
-  addressError.value = null;
-  saveError.value = null;
-  locationError.value = null;
+    addressError.value = null;
+    saveError.value = null;
+    locationError.value = null;
 
-  // Koordinat lama tidak boleh dipakai jika alamat berubah.
-  latitude.value = null;
-  longitude.value = null;
-  locationLabel.value = null;
-}
+    // Koordinat lama tidak boleh dipakai jika alamat berubah.
+    latitude.value = null;
+    longitude.value = null;
+    locationLabel.value = null;
+  }
 
   void onDescriptionChanged(String _) {
     descriptionError.value = null;
@@ -274,35 +274,35 @@ class SellerStoreFormController extends GetxController {
   }
 
   Future<void> pickLocation() async {
-  if (isSaving.value || isLocating.value) return;
+    if (isSaving.value || isLocating.value) return;
 
-  locationError.value = null;
-  isLocating.value = true;
+    locationError.value = null;
+    isLocating.value = true;
 
-  try {
-    final result = await _locationService.getCurrentLocation();
-    if (isClosed) return;
+    try {
+      final result = await _locationService.getCurrentLocation();
+      if (isClosed) return;
 
-    final address = await _locationService.getAddressFromCoordinates(
-      result.latitude,
-      result.longitude,
-    );
-    if (isClosed) return;
+      final address = await _locationService.getAddressFromCoordinates(
+        result.latitude,
+        result.longitude,
+      );
+      if (isClosed) return;
 
-    latitude.value = result.latitude;
-    longitude.value = result.longitude;
-    locationLabel.value = null;
+      latitude.value = result.latitude;
+      longitude.value = result.longitude;
+      locationLabel.value = null;
 
-    // Isi otomatis alamat berdasarkan koordinat GPS.
-    addressController.text = address;
-    addressError.value = null;
-    saveError.value = null;
-  } on StoreLocationException catch (e) {
-    if (!isClosed) locationError.value = e.message;
-  } finally {
-    if (!isClosed) isLocating.value = false;
+      // Isi otomatis alamat berdasarkan koordinat GPS.
+      addressController.text = address;
+      addressError.value = null;
+      saveError.value = null;
+    } on StoreLocationException catch (e) {
+      if (!isClosed) locationError.value = e.message;
+    } finally {
+      if (!isClosed) isLocating.value = false;
+    }
   }
-}
 
   void onLocationLabelChanged(String? value) {
     locationLabel.value = value;
@@ -348,22 +348,22 @@ class SellerStoreFormController extends GetxController {
         addressController.text,
       );
       // Kalau seller mengisi alamat manual, cari koordinat otomatis.
-if (latitude.value == null || longitude.value == null) {
-  try {
-    final result = await _locationService.getCoordinatesFromAddress(
-      baseAddress,
-    );
+      if (latitude.value == null || longitude.value == null) {
+        try {
+          final result = await _locationService.getCoordinatesFromAddress(
+            baseAddress,
+          );
 
-    if (isClosed) return StoreSaveResult.failed;
+          if (isClosed) return StoreSaveResult.failed;
 
-    latitude.value = result.latitude;
-    longitude.value = result.longitude;
-    locationLabel.value = null;
-  } on StoreLocationException catch (e) {
-    locationError.value = e.message;
-    return StoreSaveResult.invalid;
-  }
-}
+          latitude.value = result.latitude;
+          longitude.value = result.longitude;
+          locationLabel.value = null;
+        } on StoreLocationException catch (e) {
+          locationError.value = e.message;
+          return StoreSaveResult.invalid;
+        }
+      }
       final address = StoreLocationHelper.composeAddress(
         baseAddress: baseAddress,
         label: locationLabel.value,
@@ -464,7 +464,7 @@ if (latitude.value == null || longitude.value == null) {
     final lng = longitude.value;
     final label = locationLabel.value;
 
-   locationError.value = null;
+    locationError.value = null;
 
     if (addressError.value == null && lat != null && lng != null) {
       final base = StoreFormValidator.normalizeSingleLine(

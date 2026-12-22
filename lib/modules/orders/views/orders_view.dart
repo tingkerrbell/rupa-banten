@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -88,15 +87,11 @@ class OrdersView extends GetView<OrdersController> {
         title: 'Pesanan Saya',
         icon: Icons.receipt_long_rounded,
       ),
-      bottomNavigationBar: const CatalogBottomNav(
-        selectedIndex: 3,
-      ),
+      bottomNavigationBar: const CatalogBottomNav(selectedIndex: 3),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(
-            child: CircularProgressIndicator(
-              color: Color(0xFF542F1D),
-            ),
+            child: CircularProgressIndicator(color: Color(0xFF542F1D)),
           );
         }
 
@@ -117,8 +112,7 @@ class OrdersView extends GetView<OrdersController> {
             child: StateMessage(
               icon: Icons.receipt_long_outlined,
               title: 'Belum ada pesanan',
-              message:
-                  'Pesananmu akan muncul di sini setelah kamu berbelanja.',
+              message: 'Pesananmu akan muncul di sini setelah kamu berbelanja.',
               actionLabel: 'Mulai belanja',
               onAction: Get.back,
             ),
@@ -153,8 +147,7 @@ class OrdersView extends GetView<OrdersController> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF542F1D)
-                          .withOpacity(0.09),
+                      color: const Color(0xFF542F1D).withOpacity(0.09),
                       blurRadius: 12,
                       offset: const Offset(0, 5),
                     ),
@@ -166,10 +159,7 @@ class OrdersView extends GetView<OrdersController> {
                     child: Row(
                       children: [
                         // AKSEN SISI KIRI
-                        Container(
-                          width: 6,
-                          color: const Color(0xFF542F1D),
-                        ),
+                        Container(width: 6, color: const Color(0xFF542F1D)),
 
                         Expanded(
                           child: InkWell(
@@ -180,8 +170,7 @@ class OrdersView extends GetView<OrdersController> {
                             child: Padding(
                               padding: const EdgeInsets.all(15),
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   // INFORMASI PRODUK
                                   Row(
@@ -200,24 +189,21 @@ class OrdersView extends GetView<OrdersController> {
                                             // STATUS
                                             Container(
                                               padding:
-                                                  const EdgeInsets
-                                                      .symmetric(
-                                                horizontal: 9,
-                                                vertical: 6,
-                                              ),
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 9,
+                                                    vertical: 6,
+                                                  ),
                                               decoration: BoxDecoration(
                                                 color: statusColor,
                                                 borderRadius:
-                                                    BorderRadius
-                                                        .circular(7),
+                                                    BorderRadius.circular(7),
                                               ),
                                               child: Text(
                                                 status.toUpperCase(),
                                                 style: const TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 10,
-                                                  fontWeight:
-                                                      FontWeight.w900,
+                                                  fontWeight: FontWeight.w900,
                                                   letterSpacing: 0.3,
                                                 ),
                                               ),
@@ -229,18 +215,14 @@ class OrdersView extends GetView<OrdersController> {
                                             Text(
                                               o.items.isEmpty
                                                   ? 'Pesanan'
-                                                  : o.items.first
-                                                      .productName,
+                                                  : o.items.first.productName,
                                               maxLines: 2,
-                                              overflow:
-                                                  TextOverflow.ellipsis,
+                                              overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
                                                 fontSize: 15,
-                                                fontWeight:
-                                                    FontWeight.w900,
+                                                fontWeight: FontWeight.w900,
                                                 height: 1.25,
-                                                color:
-                                                    Color(0xFF542F1D),
+                                                color: Color(0xFF542F1D),
                                               ),
                                             ),
 
@@ -250,10 +232,8 @@ class OrdersView extends GetView<OrdersController> {
                                                 '+$sisa produk lainnya',
                                                 style: const TextStyle(
                                                   fontSize: 11,
-                                                  fontWeight:
-                                                      FontWeight.w700,
-                                                  color:
-                                                      Color(0xFF89766A),
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Color(0xFF89766A),
                                                 ),
                                               ),
                                             ],
@@ -273,8 +253,7 @@ class OrdersView extends GetView<OrdersController> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFF8F2E9),
-                                      borderRadius:
-                                          BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
                                       children: [
@@ -307,8 +286,7 @@ class OrdersView extends GetView<OrdersController> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF542F1D),
-                                      borderRadius:
-                                          BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
@@ -345,8 +323,7 @@ class OrdersView extends GetView<OrdersController> {
 
                                   // LIHAT DETAIL
                                   const Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.end,
+                                    mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
                                       Text(
                                         'LIHAT DETAIL PESANAN',

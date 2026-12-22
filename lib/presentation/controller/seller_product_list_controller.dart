@@ -79,7 +79,8 @@ class SellerProductListController extends GetxController {
   }
 
   // State layar.
-  final Rx<SellerProductListStatus> status = SellerProductListStatus.loading.obs;
+  final Rx<SellerProductListStatus> status =
+      SellerProductListStatus.loading.obs;
   final RxString errorMessage = ''.obs;
   final RxBool isRefreshing = false.obs;
 
@@ -302,7 +303,7 @@ class SellerProductListController extends GetxController {
     }
   }
 
-   void _replaceInList(ProductModel updated) {
+  void _replaceInList(ProductModel updated) {
     final index = products.indexWhere((p) => p.id == updated.id);
     if (index == -1) return;
     products[index] = updated;

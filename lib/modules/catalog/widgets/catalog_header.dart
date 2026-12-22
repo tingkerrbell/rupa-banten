@@ -14,9 +14,9 @@ import '../../profile/widgets/user_avatar.dart';
 
 class _HeaderSize {
   // Ukuran dan posisi logo
-static const double logoHeight = 45;
-static const double logoVerticalOffset = 4;
-static const double logoHorizontalOffset = 0;
+  static const double logoHeight = 45;
+  static const double logoVerticalOffset = 4;
+  static const double logoHorizontalOffset = 0;
   // Posisi vertikal tombol header
   static const double actionVerticalOffset = 6;
 
@@ -51,85 +51,85 @@ class CatalogHeader extends StatelessWidget {
       scrolledUnderElevation: 0,
 
       actions: [
-  Transform.translate(
-    offset: const Offset(0, _HeaderSize.actionVerticalOffset),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // PROFILE
-        Obx(() {
-          final user = Get.find<AuthController>().currentUser.value;
+        Transform.translate(
+          offset: const Offset(0, _HeaderSize.actionVerticalOffset),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // PROFILE
+              Obx(() {
+                final user = Get.find<AuthController>().currentUser.value;
 
-          return Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _HeaderSize.buttonSpacing,
-            ),
-            child: IconButton(
-              tooltip: 'Profil Saya',
-              onPressed: () => Get.toNamed(AppRoutes.profile),
-              constraints: BoxConstraints.tightFor(
-                width: _HeaderSize.avatar,
-                height: _HeaderSize.avatar,
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: _HeaderSize.buttonSpacing,
+                  ),
+                  child: IconButton(
+                    tooltip: 'Profil Saya',
+                    onPressed: () => Get.toNamed(AppRoutes.profile),
+                    constraints: BoxConstraints.tightFor(
+                      width: _HeaderSize.avatar,
+                      height: _HeaderSize.avatar,
+                    ),
+                    padding: EdgeInsets.zero,
+                    icon: UserAvatar(
+                      name: user?.name ?? '?',
+                      photoUrl: user?.photoUrl,
+                      radius: _HeaderSize.avatar / 2,
+                    ),
+                  ),
+                );
+              }),
+
+              // NOTIFICATION
+              Obx(() {
+                final count = Get.find<NotificationController>().unreadCount;
+
+                return _HeaderCircleButton(
+                  tooltip: 'Notifikasi',
+                  onPressed: () => Get.toNamed(AppRoutes.notifications),
+                  child: Badge(
+                    isLabelVisible: count > 0,
+                    label: Text(count > 99 ? '99+' : '$count'),
+                    child: const Icon(
+                      Icons.notifications_outlined,
+                      color: Colors.white,
+                      size: _HeaderSize.notificationIcon,
+                    ),
+                  ),
+                );
+              }),
+
+              // MESSAGE
+              _HeaderCircleButton(
+                tooltip: 'Pesan',
+                onPressed: () => Get.toNamed(AppRoutes.chats),
+                child: const ChatUnreadBadge(
+                  child: Icon(
+                    Icons.chat_bubble_outline,
+                    color: Colors.white,
+                    size: _HeaderSize.messageIcon,
+                  ),
+                ),
               ),
-              padding: EdgeInsets.zero,
-              icon: UserAvatar(
-                name: user?.name ?? '?',
-                photoUrl: user?.photoUrl,
-                radius: _HeaderSize.avatar / 2,
-              ),
-            ),
-          );
-        }),
-
-        // NOTIFICATION
-        Obx(() {
-          final count = Get.find<NotificationController>().unreadCount;
-
-          return _HeaderCircleButton(
-            tooltip: 'Notifikasi',
-            onPressed: () => Get.toNamed(AppRoutes.notifications),
-            child: Badge(
-              isLabelVisible: count > 0,
-              label: Text(count > 99 ? '99+' : '$count'),
-              child: const Icon(
-                Icons.notifications_outlined,
-                color: Colors.white,
-                size: _HeaderSize.notificationIcon,
-              ),
-            ),
-          );
-        }),
-
-        // MESSAGE
-        _HeaderCircleButton(
-          tooltip: 'Pesan',
-          onPressed: () => Get.toNamed(AppRoutes.chats),
-          child: const ChatUnreadBadge(
-            child: Icon(
-              Icons.chat_bubble_outline,
-              color: Colors.white,
-              size: _HeaderSize.messageIcon,
-            ),
+            ],
           ),
         ),
+        const SizedBox(width: _HeaderSize.rightSpacing),
       ],
-    ),
-  ),
-  const SizedBox(width: _HeaderSize.rightSpacing),
-],
 
-     title: Transform.translate(
-  offset: const Offset(
-    _HeaderSize.logoHorizontalOffset,
-    _HeaderSize.logoVerticalOffset,
-  ),
-  child: Image.asset(
-    'assets/images/rupa_banten_logo_header.webp',
-    height: _HeaderSize.logoHeight,
-    fit: BoxFit.contain,
-    alignment: Alignment.centerLeft,
-  ),
-),
+      title: Transform.translate(
+        offset: const Offset(
+          _HeaderSize.logoHorizontalOffset,
+          _HeaderSize.logoVerticalOffset,
+        ),
+        child: Image.asset(
+          'assets/images/rupa_banten_logo_header.webp',
+          height: _HeaderSize.logoHeight,
+          fit: BoxFit.contain,
+          alignment: Alignment.centerLeft,
+        ),
+      ),
       titleSpacing: 16,
       centerTitle: false,
     );

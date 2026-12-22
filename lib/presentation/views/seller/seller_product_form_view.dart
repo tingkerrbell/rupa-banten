@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -131,10 +132,8 @@ class _LoadingState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Memuat form produk…',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: 14,
-              color: AppColors.mutedBrown,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 14, color: AppColors.mutedBrown),
           ),
         ],
       ),
@@ -493,7 +492,9 @@ class _ActiveSwitch extends StatelessWidget {
 
       return SwitchListTile(
         value: active,
-        onChanged: controller.isSaving.value ? null : controller.onActiveChanged,
+        onChanged: controller.isSaving.value
+            ? null
+            : controller.onActiveChanged,
         contentPadding: EdgeInsets.zero,
         title: Text(
           'Tampilkan di katalog pembeli',
@@ -725,7 +726,9 @@ class _PhotoField extends StatelessWidget {
                             ),
                           ),
                           TextButton(
-                            onPressed: saving ? null : controller.undoRemovePhoto,
+                            onPressed: saving
+                                ? null
+                                : controller.undoRemovePhoto,
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.heritageBrown,
                               minimumSize: const Size(48, 48),
@@ -924,10 +927,7 @@ class _DashedRRectPainter extends CustomPainter {
 
     final path = Path()
       ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(radius),
-        ),
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
       );
 
     const dash = 6.0;
@@ -939,7 +939,10 @@ class _DashedRRectPainter extends CustomPainter {
       while (distance < metric.length) {
         final end = distance + dash;
         canvas.drawPath(
-          metric.extractPath(distance, end > metric.length ? metric.length : end),
+          metric.extractPath(
+            distance,
+            end > metric.length ? metric.length : end,
+          ),
           paint,
         );
         distance = end + gap;
@@ -977,14 +980,12 @@ Future<void> _showPhotoSheet(
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
             title: const Text('Kamera'),
-            onTap: () =>
-                Navigator.of(sheetContext).pop(_PhotoAction.camera),
+            onTap: () => Navigator.of(sheetContext).pop(_PhotoAction.camera),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
             title: const Text('Galeri'),
-            onTap: () =>
-                Navigator.of(sheetContext).pop(_PhotoAction.gallery),
+            onTap: () => Navigator.of(sheetContext).pop(_PhotoAction.gallery),
           ),
           if (hasNew || hasSaved)
             ListTile(
@@ -993,8 +994,7 @@ Future<void> _showPhotoSheet(
                 hasNew ? 'Batalkan foto baru' : 'Hapus foto',
                 style: const TextStyle(color: AppColors.error),
               ),
-              onTap: () =>
-                  Navigator.of(sheetContext).pop(_PhotoAction.remove),
+              onTap: () => Navigator.of(sheetContext).pop(_PhotoAction.remove),
             ),
         ],
       ),

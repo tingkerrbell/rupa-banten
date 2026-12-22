@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
+
 import '../../../data/models/product_model.dart';
 import '../../../data/repositories/product_repository.dart';
 
@@ -36,10 +37,11 @@ class CatalogController extends GetxController {
 
   // Produk setelah dicari dan difilter
   List<ProductModel> get filtered => products.where((p) {
-        final cocokNama =
-            p.name.toLowerCase().contains(keyword.value.toLowerCase());
-        final cocokKategori =
-            category.value.isEmpty || p.categoryId == category.value;
-        return p.isActive && cocokNama && cocokKategori;
-      }).toList();
+    final cocokNama = p.name.toLowerCase().contains(
+      keyword.value.toLowerCase(),
+    );
+    final cocokKategori =
+        category.value.isEmpty || p.categoryId == category.value;
+    return p.isActive && cocokNama && cocokKategori;
+  }).toList();
 }

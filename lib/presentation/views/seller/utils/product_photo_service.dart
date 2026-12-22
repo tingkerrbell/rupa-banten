@@ -85,7 +85,7 @@ class ProductPhotoService {
       _storage ?? Get.find<SupabaseStorageService>();
 
   // Memilih foto
-  
+
   /// Mengembalikan null bila seller membatalkan pemilihan.
   Future<PickedProductPhoto?> pickPhoto(PhotoSource source) async {
     if (!isSupported) throw const ProductPhotoException(unsupportedMessage);
@@ -144,7 +144,8 @@ class ProductPhotoService {
   static String? _extensionOf(XFile file) {
     var ext = p.extension(file.path).replaceFirst('.', '').toLowerCase();
 
-    if (ext.isEmpty) ext = p.extension(file.name).replaceFirst('.', '').toLowerCase();
+    if (ext.isEmpty)
+      ext = p.extension(file.name).replaceFirst('.', '').toLowerCase();
 
     if (ext.isEmpty) {
       ext = switch (file.mimeType) {
@@ -161,7 +162,7 @@ class ProductPhotoService {
   }
 
   // Unggah dan hapus
-  
+
   /// Path objek: {sellerUid}/{productId}/{epochMicros}_{acak}.{ext}
   static String buildStoragePath({
     required String sellerUid,
@@ -170,8 +171,12 @@ class ProductPhotoService {
     DateTime? now,
     Random? random,
   }) {
-    final time = (now ?? DateTime.now()).microsecondsSinceEpoch.toRadixString(36);
-    final salt = (random ?? Random.secure()).nextInt(0x7fffffff).toRadixString(36);
+    final time = (now ?? DateTime.now()).microsecondsSinceEpoch.toRadixString(
+      36,
+    );
+    final salt = (random ?? Random.secure())
+        .nextInt(0x7fffffff)
+        .toRadixString(36);
 
     return '$sellerUid/$productId/${time}_$salt.$extension';
   }
@@ -233,7 +238,7 @@ class ProductPhotoService {
   }
 
   /// Mengambil path objek dari URL publik Supabase
- static String? storagePathFromUrl(String url) {
+  static String? storagePathFromUrl(String url) {
     const marker = '/object/public/$bucket/';
 
     final index = url.indexOf(marker);

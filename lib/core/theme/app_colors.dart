@@ -16,5 +16,4 @@ class AppColors {
   static const borderSand = Color(0xFFE8DED5);
   static const error = Color(0xFFB84A3A);
   static const fieldFill = Color(0xFFFFFDFC);
-  
 }

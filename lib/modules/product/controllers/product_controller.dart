@@ -62,7 +62,7 @@ class ProductController extends GetxController {
     if (quantity.value > 1) quantity.value--;
   }
 
-    Future<void> tambahKeKeranjang() async {
+  Future<void> tambahKeKeranjang() async {
     final p = product.value;
     final user = _auth.currentUser.value;
     if (p == null || user == null) return;

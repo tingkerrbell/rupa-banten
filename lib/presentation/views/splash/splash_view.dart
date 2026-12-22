@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -36,9 +35,7 @@ class _SplashViewState extends State<SplashView> {
 
     // Arahkan pengguna sesuai status login dan role
     if (currentUser != null) {
-      Get.offAllNamed(
-        AppRoutes.homeForRole(currentUser.activeRole),
-      );
+      Get.offAllNamed(AppRoutes.homeForRole(currentUser.activeRole));
     } else {
       Get.offAllNamed(AppRoutes.login);
     }

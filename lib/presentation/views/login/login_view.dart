@@ -201,17 +201,16 @@ class _LoginViewState extends State<LoginView> {
                       onPressed: _authController.isLoading.value
                           ? null
                           : _loginWithGoogle,
-                      icon: const Text(
-                        'G',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF4285F4),
-                        ),
+                      icon: Image.asset(
+                        'assets/images/logo_google.webp',
+                        width: 21,
+                        height: 21,
+                        fit: BoxFit.contain,
                       ),
                       label: const Text('Masuk dengan Google'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.charcoal,
+                        backgroundColor: Colors.white,
                         side: BorderSide(
                           color: AppColors.mutedBrown.withOpacity(0.35),
                         ),

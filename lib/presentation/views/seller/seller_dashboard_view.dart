@@ -11,8 +11,7 @@ import 'widgets/quick_action_button.dart';
 import 'widgets/recent_order_tile.dart';
 import 'widgets/summary_card.dart';
 
-/// Membuka form toko. Bila toko berhasil disimpan (hasil true), dashboard
-/// dimuat ulang agar data terbaru tampil.
+/// Membuka form toko. Bila toko berhasil disimpan, dashboard dimuat ulang.
 Future<void> _openStoreForm(SellerDashboardController controller) async {
   final saved = await Get.toNamed<bool>(AppRoutes.sellerStoreForm);
 
@@ -21,7 +20,7 @@ Future<void> _openStoreForm(SellerDashboardController controller) async {
   }
 }
 
-/// Membuka form tambah produk. Dashboard dimuat ulang bila produk tersimpan.
+/// Membuka form tambah produk.
 Future<void> _openProductForm(SellerDashboardController controller) async {
   final saved = await Get.toNamed<bool>(AppRoutes.sellerProductForm);
 
@@ -30,20 +29,19 @@ Future<void> _openProductForm(SellerDashboardController controller) async {
   }
 }
 
-/// Membuka daftar produk. Dashboard selalu dimuat ulang saat kembali,
-/// karena jumlah produk bisa berubah (tambah/hapus) di sana.
+/// Membuka daftar produk.
 Future<void> _openProducts(SellerDashboardController controller) async {
   await Get.toNamed(AppRoutes.sellerProducts);
   await controller.refreshDashboard();
 }
 
-/// Membuka daftar pesanan. Dashboard dimuat ulang saat kembali, karena
-/// jumlah pesanan menunggu konfirmasi bisa berubah di sana.
+/// Membuka daftar pesanan.
 Future<void> _openOrders(SellerDashboardController controller) async {
   await Get.toNamed(AppRoutes.sellerOrders);
   await controller.refreshDashboard();
 }
 
+/// Membuka daftar chat.
 Future<void> _openChats(SellerDashboardController controller) async {
   await Get.toNamed(AppRoutes.chats);
   await controller.refreshDashboard();
@@ -52,11 +50,11 @@ Future<void> _openChats(SellerDashboardController controller) async {
 class SellerDashboardView extends StatelessWidget {
   const SellerDashboardView({super.key});
 
-  /// Mengambil controller dari GetX.
   static SellerDashboardController _resolveController() {
     if (Get.isRegistered<SellerDashboardController>()) {
       return Get.find<SellerDashboardController>();
     }
+
     return Get.put(SellerDashboardController());
   }
 
@@ -73,13 +71,25 @@ class SellerDashboardView extends StatelessWidget {
           Obx(() {
             final user = Get.find<AuthController>().currentUser.value;
 
-            return IconButton(
-              tooltip: 'Profil Saya',
-              onPressed: () => Get.toNamed(AppRoutes.profile),
-              icon: UserAvatar(
-                name: user?.name ?? '?',
-                photoUrl: user?.photoUrl,
-                radius: 16,
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Get.toNamed(AppRoutes.profile),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(
+                      child: UserAvatar(
+                        name: user?.name ?? 'Pengguna',
+                        photoUrl: user?.photoUrl,
+                        radius: 20,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             );
           }),
@@ -92,6 +102,7 @@ class SellerDashboardView extends StatelessWidget {
           switch (controller.status.value) {
             case SellerDashboardStatus.loading:
               return const _LoadingState();
+
             case SellerDashboardStatus.error:
               return _MessageState(
                 icon: Icons.error_outline,
@@ -100,8 +111,10 @@ class SellerDashboardView extends StatelessWidget {
                 actionLabel: 'Coba Lagi',
                 onAction: controller.retry,
               );
+
             case SellerDashboardStatus.noStore:
               return _NoStoreState(controller: controller);
+
             case SellerDashboardStatus.ready:
               return _ReadyState(controller: controller);
           }
@@ -112,7 +125,7 @@ class SellerDashboardView extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// State: loading
+// Loading
 // ---------------------------------------------------------------------------
 
 class _LoadingState extends StatelessWidget {
@@ -138,7 +151,7 @@ class _LoadingState extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// State: error dan pesan umum
+// Error dan pesan umum
 // ---------------------------------------------------------------------------
 
 class _MessageState extends StatelessWidget {
@@ -208,7 +221,9 @@ class _MessageState extends StatelessWidget {
   }
 }
 
-// State: belum punya toko
+// ---------------------------------------------------------------------------
+// Belum memiliki toko
+// ---------------------------------------------------------------------------
 
 class _NoStoreState extends StatelessWidget {
   const _NoStoreState({required this.controller});
@@ -217,8 +232,6 @@ class _NoStoreState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ListView agar pull-to-refresh tetap bisa dipakai (mis. setelah toko
-    // dibuat dari perangkat lain).
     return RefreshIndicator(
       color: AppColors.heritageBrown,
       onRefresh: controller.refreshDashboard,
@@ -250,7 +263,6 @@ class _NoStoreState extends StatelessWidget {
                 ?.copyWith(fontSize: 14, color: AppColors.mutedBrown),
           ),
           const SizedBox(height: 24),
-
           QuickActionButton(
             icon: Icons.add_business_outlined,
             title: 'Buat Toko',
@@ -264,7 +276,7 @@ class _NoStoreState extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// State: ready
+// Dashboard siap
 // ---------------------------------------------------------------------------
 
 class _ReadyState extends StatelessWidget {
@@ -282,10 +294,12 @@ class _ReadyState extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           _StoreHeader(controller: controller),
-          // Pesan jika refresh gagal tetapi data lama masih ditampilkan.
           Obx(() {
             final message = controller.refreshError.value;
-            if (message == null) return const SizedBox.shrink();
+
+            if (message == null) {
+              return const SizedBox.shrink();
+            }
 
             return Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -301,7 +315,6 @@ class _ReadyState extends StatelessWidget {
           const SizedBox(height: 24),
           const _SectionTitle('Aksi Cepat'),
           const SizedBox(height: 12),
-          // Lihat Pesanan: halamannya belum ada, onTap tidak diisi -> nonaktif.
           QuickActionButton(
             icon: Icons.add_box_outlined,
             title: 'Tambah Produk',
@@ -346,6 +359,10 @@ class _ReadyState extends StatelessWidget {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Header toko
+// ---------------------------------------------------------------------------
+
 class _StoreHeader extends StatelessWidget {
   const _StoreHeader({required this.controller});
 
@@ -353,72 +370,235 @@ class _StoreHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Obx(() {
       final store = controller.store.value;
-      if (store == null) return const SizedBox.shrink();
 
-      final name = store.name.trim();
-      final initial = name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
+      if (store == null) {
+        return const SizedBox.shrink();
+      }
 
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Inisial toko pada lingkaran Warm Sand (fallback logo, Design
-          // System §14.8). Gambar toko belum ditangani di tahap dashboard.
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.warmSand,
-              shape: BoxShape.circle,
+      final user = Get.find<AuthController>().currentUser.value;
+      final photoUrl = user?.photoUrl?.trim() ?? '';
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF48291C),
+              AppColors.heritageBrown,
+              Color(0xFF80502C),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.heritageBrown.withValues(alpha: 0.20),
+              blurRadius: 16,
+              offset: const Offset(0, 7),
             ),
-            child: Text(
-              initial,
-              style: textTheme.titleMedium?.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: AppColors.heritageBrown,
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -18,
+              bottom: -30,
+              child: Icon(
+                Icons.storefront_rounded,
+                size: 125,
+                color: Colors.white.withValues(alpha: 0.07),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  store.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.charcoal,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.turmericGold,
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      child: const Text(
+                        'DASHBOARD TOKO',
+                        style: TextStyle(
+                          color: AppColors.heritageBrown,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    const Icon(
+                      Icons.verified_outlined,
+                      color: AppColors.turmericGold,
+                      size: 19,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _StoreProfileImage(
+                      photoUrl: photoUrl,
+                      name: user?.name ?? store.name,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Selamat datang di',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            store.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              height: 1.2,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 if (store.address.trim().isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    store.address,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: 12,
-                      color: AppColors.mutedBrown,
+                  const SizedBox(height: 18),
+                  Container(
+                    padding: const EdgeInsets.only(top: 13),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.18),
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          color: AppColors.turmericGold,
+                          size: 17,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            store.address,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       );
     });
   }
 }
+
+// ---------------------------------------------------------------------------
+// Foto profil kotak pada header toko
+// ---------------------------------------------------------------------------
+
+class _StoreProfileImage extends StatelessWidget {
+  const _StoreProfileImage({required this.photoUrl, required this.name});
+
+  final String photoUrl;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: BoxDecoration(
+        color: AppColors.turmericGold,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.45),
+          width: 1.5,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: photoUrl.isNotEmpty
+          ? Image.network(
+              photoUrl,
+              width: 62,
+              height: 62,
+              fit: BoxFit.fill,
+              errorBuilder: (context, error, stackTrace) {
+                debugPrint('STORE AVATAR ERROR: $error');
+                return _StoreAvatarFallback(name: name);
+              },
+            )
+          : _StoreAvatarFallback(name: name),
+    );
+  }
+}
+
+class _StoreAvatarFallback extends StatelessWidget {
+  const _StoreAvatarFallback({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = name.trim();
+    final initial = trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
+
+    return Container(
+      width: 62,
+      height: 62,
+      alignment: Alignment.center,
+      color: AppColors.warmSand,
+      child: Text(
+        initial,
+        style: const TextStyle(
+          color: AppColors.heritageBrown,
+          fontSize: 26,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Ringkasan dashboard
+// ---------------------------------------------------------------------------
 
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({required this.controller});
@@ -467,6 +647,10 @@ class _SummaryRow extends StatelessWidget {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Pesanan terbaru
+// ---------------------------------------------------------------------------
+
 class _RecentOrdersSection extends StatelessWidget {
   const _RecentOrdersSection({required this.controller});
 
@@ -475,8 +659,6 @@ class _RecentOrdersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      // Jangan menampilkan "belum ada pesanan" bila pesanan sebenarnya gagal
-      // dimuat.
       if (controller.ordersLoadFailed.value) {
         return _InlineNotice(
           message: 'Pesanan gagal dimuat.',
@@ -501,7 +683,6 @@ class _RecentOrdersSection extends StatelessWidget {
             Padding(
               key: ValueKey(order.id),
               padding: const EdgeInsets.only(bottom: 12),
-              // Tanpa onTap: halaman detail pesanan belum ada.
               child: RecentOrderTile(order: order),
             ),
         ],
@@ -511,7 +692,7 @@ class _RecentOrdersSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Komponen kecil
+// Judul section
 // ---------------------------------------------------------------------------
 
 class _SectionTitle extends StatelessWidget {
@@ -532,8 +713,10 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// Pesan error kecil di dalam halaman. Ditandai ikon dan teks, tidak hanya
-/// warna.
+// ---------------------------------------------------------------------------
+// Notifikasi inline
+// ---------------------------------------------------------------------------
+
 class _InlineNotice extends StatelessWidget {
   const _InlineNotice({
     required this.message,

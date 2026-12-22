@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -36,17 +35,13 @@ class _CartViewState extends State<CartView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppPageHeader(
-  title: 'Keranjang',
-  icon: Icons.shopping_cart_rounded,
-),
-      bottomNavigationBar: const CatalogBottomNav(
-        selectedIndex: 2,
+        title: 'Keranjang',
+        icon: Icons.shopping_cart_rounded,
       ),
+      bottomNavigationBar: const CatalogBottomNav(selectedIndex: 2),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (controller.error.value.isNotEmpty) {
@@ -65,18 +60,13 @@ class _CartViewState extends State<CartView> {
         }
 
         if (controller.lines.isEmpty) {
-          return const Center(
-            child: Text('Keranjang masih kosong.'),
-          );
+          return const Center(child: Text('Keranjang masih kosong.'));
         }
 
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Row(
                 children: [
                   Checkbox(
@@ -84,8 +74,8 @@ class _CartViewState extends State<CartView> {
                     value: controller.isAllSelected
                         ? true
                         : controller.selectedCount == 0
-                            ? false
-                            : null,
+                        ? false
+                        : null,
                     onChanged: (value) {
                       if (value == true) {
                         controller.selectAll();
@@ -96,9 +86,7 @@ class _CartViewState extends State<CartView> {
                   ),
                   const Text('Pilih semua'),
                   const Spacer(),
-                  Text(
-                    '${controller.selectedCount} barang dipilih',
-                  ),
+                  Text('${controller.selectedCount} barang dipilih'),
                 ],
               ),
             ),
@@ -122,8 +110,7 @@ class _CartViewState extends State<CartView> {
                           },
                         ),
                         AppNetworkImage(
-                          url: (product == null ||
-                                  product.imageUrls.isEmpty)
+                          url: (product == null || product.imageUrls.isEmpty)
                               ? null
                               : product.imageUrls.first,
                           width: 48,
@@ -131,39 +118,26 @@ class _CartViewState extends State<CartView> {
                         ),
                       ],
                     ),
-                    title: Text(
-                      product?.name ?? 'Produk tidak tersedia',
-                    ),
+                    title: Text(product?.name ?? 'Produk tidak tersedia'),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (product != null)
-                          Text(rupiah(product.price)),
+                        if (product != null) Text(rupiah(product.price)),
                         Row(
                           children: [
                             IconButton(
-                              icon: const Icon(
-                                Icons.remove_circle_outline,
-                              ),
-                              onPressed: () => controller.ubahJumlah(
-                                line,
-                                quantity - 1,
-                              ),
+                              icon: const Icon(Icons.remove_circle_outline),
+                              onPressed: () =>
+                                  controller.ubahJumlah(line, quantity - 1),
                             ),
                             Text('$quantity'),
                             IconButton(
-                              icon: const Icon(
-                                Icons.add_circle_outline,
-                              ),
-                              onPressed: () => controller.ubahJumlah(
-                                line,
-                                quantity + 1,
-                              ),
+                              icon: const Icon(Icons.add_circle_outline),
+                              onPressed: () =>
+                                  controller.ubahJumlah(line, quantity + 1),
                             ),
                             IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                              ),
+                              icon: const Icon(Icons.delete_outline),
                               onPressed: () => controller.hapus(line),
                             ),
                           ],
@@ -192,8 +166,8 @@ class _CartViewState extends State<CartView> {
                       onPressed: controller.selectedCount == 0
                           ? null
                           : () async {
-                              final selectedIds =
-                                  controller.selectedProductIds.toList();
+                              final selectedIds = controller.selectedProductIds
+                                  .toList();
 
                               await Get.toNamed(
                                 AppRoutes.checkout,
@@ -202,9 +176,7 @@ class _CartViewState extends State<CartView> {
 
                               await controller.load(silent: true);
                             },
-                      child: Text(
-                        'Checkout (${controller.selectedCount})',
-                      ),
+                      child: Text('Checkout (${controller.selectedCount})'),
                     ),
                   ),
                 ],

@@ -80,30 +80,30 @@ class _WelcomeGreeting extends StatelessWidget {
     final auth = Get.find<AuthController>();
 
     return Transform.translate(
-  offset: const Offset(0, -12),
-  child: Padding(
-    padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
-    child: Obx(() {
-      final name = auth.currentUser.value?.name.trim() ?? '';
-      final displayName = name.isEmpty ? 'Sobat Rupa' : name;
+      offset: const Offset(0, -12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+        child: Obx(() {
+          final name = auth.currentUser.value?.name.trim() ?? '';
+          final displayName = name.isEmpty ? 'Sobat Rupa' : name;
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'sampurasun, $displayName!',
-            style: titleStyle(size: 21, c: s.onSurface),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'wilujeng sumping, mau belanja apa hari ini?',
-            style: bodyStyle(size: 13, c: s.onSurfaceVariant),
-          ),
-        ],
-      );
-    }),
-  ),
-);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'sampurasun, $displayName!',
+                style: titleStyle(size: 21, c: s.onSurface),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'wilujeng sumping, mau belanja apa hari ini?',
+                style: bodyStyle(size: 13, c: s.onSurfaceVariant),
+              ),
+            ],
+          );
+        }),
+      ),
+    );
   }
 }
 
