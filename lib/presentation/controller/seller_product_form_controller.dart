@@ -44,7 +44,7 @@ class SellerProductFormController extends GetxController {
     Future<bool> Function()? connectivityChecker,
     DateTime Function()? clock,
     String Function()? idGenerator,
-    ProductPhotoService? photoService
+    ProductPhotoService? photoService,
   }) : _productRepository = productRepository ?? Get.find<ProductRepository>(),
        _storeRepository = storeRepository ?? Get.find<StoreRepository>(),
        _productId = productId ?? _argumentProductId(),
@@ -144,7 +144,8 @@ class SellerProductFormController extends GetxController {
   bool _isSubmitting = false;
 
   String get title => isEditMode.value ? 'Edit Produk' : 'Tambah Produk';
-  String get submitLabel => isEditMode.value ? 'Simpan Perubahan' : 'Tambah Produk';
+  String get submitLabel =>
+      isEditMode.value ? 'Simpan Perubahan' : 'Tambah Produk';
 
   /// Pilihan kategori. Kategori lama di luar daftar tetap muncul agar produk
   /// lama bisa diedit tanpa dipaksa mengganti kategori.
@@ -251,7 +252,7 @@ class SellerProductFormController extends GetxController {
   }
 
   // Memuat
- 
+
   Future<void> loadForm() async {
     if (_isLoading) return;
     _isLoading = true;
@@ -325,7 +326,7 @@ class SellerProductFormController extends GetxController {
   }
 
   // Perubahan input
-  
+
   void onNameChanged(String _) {
     nameError.value = null;
     saveError.value = null;
@@ -358,8 +359,8 @@ class SellerProductFormController extends GetxController {
   }
 
   // Menyimpan
-  
-    Future<ProductSaveResult> submit() async {
+
+  Future<ProductSaveResult> submit() async {
     if (_isSubmitting || status.value != ProductFormStatus.ready) {
       return ProductSaveResult.failed;
     }
@@ -400,9 +401,7 @@ class SellerProductFormController extends GetxController {
         descriptionController.text,
       );
       final price = ProductFormValidator.parsePrice(priceController.text)!;
-      final inputStock = ProductFormValidator.parseStock(
-        stockController.text,
-      )!;
+      final inputStock = ProductFormValidator.parseStock(stockController.text)!;
       final categoryId = category.value!;
       final now = _clock();
       final original = _original;

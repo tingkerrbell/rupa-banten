@@ -51,6 +51,7 @@ dependencies:
   google_sign_in: ^7.2.0
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
 
@@ -64,6 +65,7 @@ dev_dependencies:
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
+
 # The following section is specific to Flutter packages.
 flutter:
   assets:
@@ -71,11 +73,18 @@ flutter:
     - assets/images/baduy_weaving.webp
     - assets/images/rupa_banten_logo_splash.webp
     - assets/images/rupa_banten_logo_header.webp
-    
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
+    - assets/images/logo_google.webp
+
   uses-material-design: true
+
+# Launcher icon configuration
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/rupa_banten_icon.png"
+  adaptive_icon_background: "#F5E8D5"
+  adaptive_icon_foreground: "assets/icon/rupa_banten_icon.png"
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

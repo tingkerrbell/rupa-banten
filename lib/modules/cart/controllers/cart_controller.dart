@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:get/get.dart';
@@ -34,8 +33,7 @@ class CartController extends GetxController {
 
   String? get _uid => _auth.currentUser.value?.uid;
 
-  num get total =>
-      lines.fold<num>(0, (sum, line) => sum + line.subtotal);
+  num get total => lines.fold<num>(0, (sum, line) => sum + line.subtotal);
 
   num get selectedTotal => lines
       .where((line) => isSelected(line))
@@ -43,8 +41,7 @@ class CartController extends GetxController {
 
   int get selectedCount => selectedProductIds.length;
 
-  bool get isAllSelected =>
-      lines.isNotEmpty && lines.every(isSelected);
+  bool get isAllSelected => lines.isNotEmpty && lines.every(isSelected);
 
   bool isSelected(CartLine line) =>
       selectedProductIds.contains(line.item.productId);
@@ -60,9 +57,7 @@ class CartController extends GetxController {
   }
 
   void selectAll() {
-    selectedProductIds.addAll(
-      lines.map((line) => line.item.productId),
-    );
+    selectedProductIds.addAll(lines.map((line) => line.item.productId));
   }
 
   void clearSelection() {
@@ -90,33 +85,24 @@ class CartController extends GetxController {
     error.value = '';
 
     try {
-      final previousIds = lines
-          .map((line) => line.item.productId)
-          .toSet();
+      final previousIds = lines.map((line) => line.item.productId).toSet();
 
       final items = await _sqlite.getCartItems(uid);
       final result = <CartLine>[];
 
       for (final item in items) {
         result.add(
-          CartLine(
-            item,
-            await _productRepo.getProductById(item.productId),
-          ),
+          CartLine(item, await _productRepo.getProductById(item.productId)),
         );
       }
 
-      final currentIds = result
-          .map((line) => line.item.productId)
-          .toSet();
+      final currentIds = result.map((line) => line.item.productId).toSet();
 
       if (!_selectionInitialized) {
         selectedProductIds.addAll(currentIds);
         _selectionInitialized = true;
       } else {
-        selectedProductIds.removeWhere(
-          (id) => !currentIds.contains(id),
-        );
+        selectedProductIds.removeWhere((id) => !currentIds.contains(id));
 
         final newlyAddedIds = currentIds.difference(previousIds);
         selectedProductIds.addAll(newlyAddedIds);
@@ -158,10 +144,7 @@ class CartController extends GetxController {
     final uid = _uid;
     if (uid == null) return;
 
-    await _sqlite.removeCartItem(
-      buyerId: uid,
-      productId: line.item.productId,
-    );
+    await _sqlite.removeCartItem(buyerId: uid, productId: line.item.productId);
 
     unawaited(Get.find<CartSyncService>().syncCart(uid));
     await load(silent: true);

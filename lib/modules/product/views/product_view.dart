@@ -17,9 +17,10 @@ class ProductView extends GetView<ProductController> {
         title: const Text('Detail Produk'),
         actions: [
           Obx(() {
-            final count = Get.find<CartController>()
-              .lines
-              .fold<int>(0, (sum, l) => sum + l.item.quantity);
+            final count = Get.find<CartController>().lines.fold<int>(
+              0,
+              (sum, l) => sum + l.item.quantity,
+            );
             return IconButton(
               onPressed: () => Get.toNamed(AppRoutes.cart),
               icon: Badge.count(
@@ -42,7 +43,10 @@ class ProductView extends GetView<ProductController> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(controller.error.value),
-                TextButton(onPressed: controller.load, child: const Text('Coba lagi')),
+                TextButton(
+                  onPressed: controller.load,
+                  child: const Text('Coba lagi'),
+                ),
               ],
             ),
           );
@@ -61,11 +65,17 @@ class ProductView extends GetView<ProductController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(p.name, style: Theme.of(context).textTheme.headlineSmall),
+                  Text(
+                    p.name,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     rupiah(p.price),
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text('Toko: ${controller.storeName.value}'),

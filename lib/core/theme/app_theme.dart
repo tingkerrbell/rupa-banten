@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -31,24 +30,20 @@ class AppTheme {
         fontFamily: GoogleFonts.manrope().fontFamily,
       ),
 
-      
-appBarTheme: const AppBarTheme(
-  backgroundColor: AppColors.heritageBrown,
-  foregroundColor: AppColors.softWhite,
-  elevation: 0,
-  scrolledUnderElevation: 0,
-  surfaceTintColor: Colors.transparent,
-  centerTitle: true,
-  titleTextStyle: TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.w800,
-    color: AppColors.softWhite,
-  ),
-  iconTheme: IconThemeData(
-    color: AppColors.softWhite,
-  ),
-),
-
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.heritageBrown,
+        foregroundColor: AppColors.softWhite,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          color: AppColors.softWhite,
+        ),
+        iconTheme: IconThemeData(color: AppColors.softWhite),
+      ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -65,15 +60,11 @@ appBarTheme: const AppBarTheme(
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.borderSand,
-          ),
+          borderSide: const BorderSide(color: AppColors.borderSand),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.borderSand,
-          ),
+          borderSide: const BorderSide(color: AppColors.borderSand),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),

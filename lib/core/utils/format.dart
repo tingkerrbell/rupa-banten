@@ -9,7 +9,8 @@ String rupiah(num value) {
   return 'Rp $b';
 }
 
-String tanggal(DateTime? d) => d == null ? '-' : '${d.day}/${d.month}/${d.year}';
+String tanggal(DateTime? d) =>
+    d == null ? '-' : '${d.day}/${d.month}/${d.year}';
 
 String statusLabel(String status) => switch (status) {
   'pending' => 'Menunggu Konfirmasi',

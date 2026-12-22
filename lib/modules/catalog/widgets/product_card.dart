@@ -23,9 +23,9 @@ class ProductCard extends StatelessWidget {
     final s = Theme.of(context).colorScheme;
 
     Widget fallback(IconData icon) => Container(
-          color: s.surfaceContainerHighest,
-          child: Icon(icon, size: 44, color: s.onSurfaceVariant),
-        );
+      color: s.surfaceContainerHighest,
+      child: Icon(icon, size: 44, color: s.onSurfaceVariant),
+    );
 
     return Card(
       elevation: 3,
@@ -48,8 +48,10 @@ class ProductCard extends StatelessWidget {
                       : CachedNetworkImage(
                           imageUrl: imageUrl!,
                           fit: BoxFit.cover,
-                          placeholder: (_, __) => Container(color: s.surfaceContainerHighest),
-                          errorWidget: (_, __, ___) => fallback(Icons.broken_image_outlined),
+                          placeholder: (_, __) =>
+                              Container(color: s.surfaceContainerHighest),
+                          errorWidget: (_, __, ___) =>
+                              fallback(Icons.broken_image_outlined),
                         ),
                   Positioned(top: 8, left: 8, child: _Badge(color: s.primary)),
                 ],
@@ -64,21 +66,41 @@ class ProductCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: titleStyle(size: 16, w: FontWeight.w700, c: s.onSurface, h: 1.2)),
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: titleStyle(
+                            size: 16,
+                            w: FontWeight.w700,
+                            c: s.onSurface,
+                            h: 1.2,
+                          ),
+                        ),
                         const SizedBox(height: 6),
-                        Text(rupiah(price),
-                            style: bodyStyle(size: 15, w: FontWeight.w900, c: s.primary)),
+                        Text(
+                          rupiah(price),
+                          style: bodyStyle(
+                            size: 15,
+                            w: FontWeight.w900,
+                            c: s.primary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(10)),
-                    child: Icon(Icons.arrow_outward_rounded, size: 18, color: s.onPrimary),
+                    decoration: BoxDecoration(
+                      color: s.primary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.arrow_outward_rounded,
+                      size: 18,
+                      color: s.onPrimary,
+                    ),
                   ),
                 ],
               ),
@@ -102,11 +124,17 @@ class _Badge extends StatelessWidget {
         color: Colors.white.withOpacity(0.92),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.verified, size: 12, color: color),
-        const SizedBox(width: 3),
-        Text('UMKM Lokal', style: bodyStyle(size: 10, w: FontWeight.w900, c: color)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.verified, size: 12, color: color),
+          const SizedBox(width: 3),
+          Text(
+            'UMKM Lokal',
+            style: bodyStyle(size: 10, w: FontWeight.w900, c: color),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -25,7 +25,10 @@ class ProductGrid extends GetView<CatalogController> {
           padding: const EdgeInsets.all(16),
           sliver: SliverGrid(
             gridDelegate: _grid,
-            delegate: SliverChildBuilderDelegate((_, __) => const SkeletonCard(), childCount: 6),
+            delegate: SliverChildBuilderDelegate(
+              (_, __) => const SkeletonCard(),
+              childCount: 6,
+            ),
           ),
         );
       }
@@ -59,18 +62,16 @@ class ProductGrid extends GetView<CatalogController> {
         padding: const EdgeInsets.all(16),
         sliver: SliverGrid(
           gridDelegate: _grid,
-          delegate: SliverChildBuilderDelegate(
-            (_, i) {
-              final p = items[i];
-              return ProductCard(
-                name: p.name,
-                price: p.price,
-                imageUrl: p.imageUrls.isEmpty ? null : p.imageUrls.first,
-                onTap: () => Get.toNamed(AppRoutes.productDetail, arguments: p.id),
-              );
-            },
-            childCount: items.length,
-          ),
+          delegate: SliverChildBuilderDelegate((_, i) {
+            final p = items[i];
+            return ProductCard(
+              name: p.name,
+              price: p.price,
+              imageUrl: p.imageUrls.isEmpty ? null : p.imageUrls.first,
+              onTap: () =>
+                  Get.toNamed(AppRoutes.productDetail, arguments: p.id),
+            );
+          }, childCount: items.length),
         ),
       );
     });

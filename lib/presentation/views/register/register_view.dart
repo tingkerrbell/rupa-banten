@@ -192,10 +192,10 @@ class _RegisterViewState extends State<RegisterView> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Bergabung dengan\nRupa Banten',
+                    'Bergabung dengan Rupa Banten',
                     textAlign: TextAlign.center,
                     style: titleStyle(
-                      size: 26,
+                      size: 18,
                       c: AppColors.heritageBrown,
                       w: FontWeight.w700,
                       h: 1.12,
@@ -311,17 +311,16 @@ class _RegisterViewState extends State<RegisterView> {
                       onPressed: _authController.isLoading.value
                           ? null
                           : _registerWithGoogle,
-                      icon: const Text(
-                        'G',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF4285F4),
-                        ),
+                      icon: Image.asset(
+                        'assets/images/logo_google.webp',
+                        width: 21,
+                        height: 21,
+                        fit: BoxFit.contain,
                       ),
                       label: const Text('Daftar dengan Google'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.charcoal,
+                        backgroundColor: Colors.white,
                         side: BorderSide(
                           color: AppColors.mutedBrown.withOpacity(0.35),
                         ),

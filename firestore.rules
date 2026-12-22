@@ -52,6 +52,35 @@ service cloud.firestore {
     }
 
     // ==========================================
+    // PROFILE HELPERS
+    // ==========================================
+
+    function validProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'name',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'name',
+        'photoUrl',
+        'updatedAt'
+      ])
+      && data.uid == userId
+      && data.name is string
+      && (
+        !('photoUrl' in data)
+        || data.photoUrl == null
+        || data.photoUrl is string
+      )
+      && (
+        data.updatedAt is string
+        || data.updatedAt is timestamp
+      );
+    }
+
+    // ==========================================
     // CHAT HELPERS
     // ==========================================
 
@@ -113,50 +142,25 @@ service cloud.firestore {
       );
     }
 
-        // ==========================================
+    // ==========================================
     // PUBLIC USER PROFILES
     // ==========================================
 
     match /publicProfiles/{userId} {
-      // Pengguna yang sudah login boleh melihat profil publik.
+
       allow get: if isSignedIn();
       allow list: if false;
 
-      // Hanya pemilik profil yang boleh membuat dan mengubahnya.
       allow create: if isOwner(userId)
-        && request.resource.data.keys().hasOnly([
-          'uid',
-          'name',
-          'photoUrl',
-          'updatedAt'
-        ])
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && (
-          request.resource.data.photoUrl == null
-          || request.resource.data.photoUrl is string
-        )
-        && request.resource.data.updatedAt is string;
+        && validProfile(request.resource.data, userId);
 
       allow update: if isOwner(userId)
-        && request.resource.data.diff(resource.data)
-          .affectedKeys()
-          .hasOnly([
-            'uid',
-            'name',
-            'photoUrl',
-            'updatedAt'
-          ])
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && (
-          request.resource.data.photoUrl == null
-          || request.resource.data.photoUrl is string
-        )
-        && request.resource.data.updatedAt is string;
+        && validProfile(request.resource.data, userId)
+        && request.resource.data.uid == resource.data.uid;
 
       allow delete: if false;
     }
+
     // ==========================================
     // USERS
     // ==========================================
@@ -172,11 +176,11 @@ service cloud.firestore {
         && request.resource.data.roles is list
         && request.resource.data.activeRole in request.resource.data.roles;
 
-     allow update: if isOwner(userId)
-  && request.resource.data.uid == resource.data.uid
-  && request.resource.data.roles == resource.data.roles
-  && request.resource.data.activeRole in ['buyer', 'seller']
-  && request.resource.data.activeRole in resource.data.roles;
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.activeRole in ['buyer', 'seller']
+        && request.resource.data.roles is list
+        && request.resource.data.activeRole in request.resource.data.roles;
 
       allow delete: if false;
 
@@ -291,9 +295,20 @@ service cloud.firestore {
       allow create: if isSeller()
         && request.resource.data.sellerId == request.auth.uid;
 
-      allow update: if isSeller()
+      allow update: if (
+        isSeller()
         && resource.data.sellerId == request.auth.uid
-        && request.resource.data.sellerId == resource.data.sellerId;
+        && request.resource.data.sellerId == resource.data.sellerId
+      ) || (
+        isSignedIn()
+        && resource.data.sellerId != request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['stock'])
+        && request.resource.data.stock is int
+        && request.resource.data.stock >= 0
+        && request.resource.data.stock < resource.data.stock
+      );
 
       allow delete: if isSeller()
         && resource.data.sellerId == request.auth.uid;
@@ -324,13 +339,10 @@ service cloud.firestore {
 
     match /chats/{chatId} {
 
-      // Hanya peserta chat yang boleh membaca.
       allow get, list: if isSignedIn()
         && request.auth.uid in resource.data.participants;
 
-      // ----------------------------------------
       // CREATE CHAT + FIRST MESSAGE
-      // ----------------------------------------
 
       allow create: if isSignedIn()
         && validChatIdentity(request.resource.data)
@@ -365,9 +377,7 @@ service cloud.firestore {
         )
         && validChatMessageAfter(chatId);
 
-      // ----------------------------------------
       // UPDATE CHAT
-      // ----------------------------------------
 
       allow update: if isSignedIn()
         && request.auth.uid in resource.data.participants
@@ -378,8 +388,8 @@ service cloud.firestore {
 
         && (
 
-          // SENDER: update last message and
-          // increment unread recipient by exactly 1.
+          // SENDER
+
           (
             validChatSender(resource.data)
             && request.resource.data.diff(resource.data)
@@ -400,6 +410,7 @@ service cloud.firestore {
             && (
 
               // BUYER sends.
+
               (
                 resource.data.buyerId == request.auth.uid
                 && request.resource.data.unreadCounts[resource.data.buyerId]
@@ -411,6 +422,7 @@ service cloud.firestore {
               ||
 
               // SELLER sends.
+
               (
                 resource.data.sellerId == request.auth.uid
                 && request.resource.data.unreadCounts[resource.data.sellerId]
@@ -423,7 +435,8 @@ service cloud.firestore {
 
           ||
 
-          // RECIPIENT: reset own unread count to zero.
+          // RECIPIENT: RESET UNREAD COUNT
+
           (
             request.resource.data.diff(resource.data)
               .affectedKeys()
@@ -449,20 +462,15 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // ========================================
       // CHAT MESSAGES
-      // ========================================
 
       match /messages/{messageId} {
 
-        // Peserta chat dapat membaca pesan.
         allow get, list: if isSignedIn()
           && request.auth.uid in get(
             /databases/$(database)/documents/chats/$(chatId)
           ).data.participants;
 
-        // Pesan baru harus cocok dengan metadata
-        // chat yang diperbarui dalam transaksi.
         allow create: if isSignedIn()
           && request.resource.data.keys().hasAll([
             'senderId',
@@ -517,7 +525,8 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && (
 
-          // BUYER: request cancellation.
+          // BUYER: REQUEST CANCELLATION
+
           (
             isBuyer()
             && resource.data.buyerId == request.auth.uid
@@ -526,13 +535,16 @@ service cloud.firestore {
               .hasOnly([
                 'cancellationStatus',
                 'cancellationReason',
-                'cancellationRequestedAt'
+                'cancellationRequestedAt',
+                'updatedAt'
               ])
+            && request.resource.data.cancellationStatus == 'requested'
           )
 
           ||
 
-          // SELLER: update order status.
+          // SELLER: UPDATE ORDER / RESPOND CANCELLATION
+
           (
             isSeller()
             && resource.data.sellerId == request.auth.uid
@@ -541,14 +553,15 @@ service cloud.firestore {
               .hasOnly([
                 'status',
                 'cancellationStatus',
-                'cancellationResponse',
+                'cancellationRespondedAt',
                 'updatedAt'
               ])
           )
 
           ||
 
-          // BUYER: confirm received order.
+          // BUYER: CONFIRM RECEIVED
+
           (
             isBuyer()
             && resource.data.buyerId == request.auth.uid

@@ -1,20 +1,20 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../theme/app_colors.dart';
 
-class AppPageHeader extends StatelessWidget
-    implements PreferredSizeWidget {
+class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final IconData icon;
   final VoidCallback? onBack;
+  final List<Widget>? actions;
 
   const AppPageHeader({
     super.key,
     required this.title,
     required this.icon,
     this.onBack,
+    this.actions,
   });
 
   @override
@@ -25,11 +25,11 @@ class AppPageHeader extends StatelessWidget
     return AppBar(
       toolbarHeight: 64,
       backgroundColor: AppColors.heritageBrown,
+      foregroundColor: AppColors.softWhite,
       elevation: 0,
       automaticallyImplyLeading: false,
       centerTitle: true,
       leadingWidth: 64,
-
       leading: Padding(
         padding: const EdgeInsets.only(left: 12),
         child: Center(
@@ -52,19 +52,26 @@ class AppPageHeader extends StatelessWidget
           ),
         ),
       ),
-
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            color: AppColors.turmericGold,
-            size: 22,
-          ),
+          Icon(icon, color: AppColors.turmericGold, size: 22),
           const SizedBox(width: 9),
-          Text(title),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.softWhite,
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+              ),
+            ),
+          ),
         ],
       ),
+      actions: actions,
     );
   }
 }

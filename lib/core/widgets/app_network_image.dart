@@ -19,8 +19,9 @@ class AppNetworkImage extends StatelessWidget {
           : CachedNetworkImage(
               imageUrl: u,
               fit: BoxFit.cover,
-              placeholder: (_, __) =>
-                  const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              placeholder: (_, __) => const Center(
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
               errorWidget: (_, __, ___) => const Icon(Icons.broken_image),
             ),
     );

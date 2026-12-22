@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -71,9 +70,7 @@ class ProfileController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      _showError(
-        e.toString().replaceFirst('Exception: ', ''),
-      );
+      _showError(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       isSaving.value = false;
     }
@@ -135,9 +132,7 @@ class ProfileController extends GetxController {
       _showError(e.message);
     } catch (e) {
       debugPrint('Save profile photo error: $e');
-      _showError(
-        e.toString().replaceFirst('Exception: ', ''),
-      );
+      _showError(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       isSaving.value = false;
     }
@@ -167,20 +162,14 @@ class ProfileController extends GetxController {
       );
     } catch (e) {
       debugPrint('Remove profile photo error: $e');
-      _showError(
-        e.toString().replaceFirst('Exception: ', ''),
-      );
+      _showError(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       isSaving.value = false;
     }
   }
 
   void _showError(String message) {
-    Get.snackbar(
-      'Gagal',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    Get.snackbar('Gagal', message, snackPosition: SnackPosition.BOTTOM);
   }
 
   @override

@@ -17,9 +17,11 @@ class UserAvatar extends StatelessWidget {
 
   String get _initial {
     final trimmed = name.trim();
+
     if (trimmed.isEmpty) return '?';
 
     final words = trimmed.split(RegExp(r'\s+'));
+
     if (words.length == 1) {
       return words.first.characters.first.toUpperCase();
     }
@@ -31,37 +33,60 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = photoUrl?.trim() ?? '';
+    final diameter = radius * 2;
 
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: AppColors.warmSand,
+    if (url.isEmpty) {
+      return _fallbackAvatar(diameter);
+    }
+
+    return SizedBox(
+      width: diameter,
+      height: diameter,
       child: ClipOval(
-        child: url.isEmpty
-            ? _fallback()
-            : CachedNetworkImage(
-                imageUrl: url,
-                width: radius * 2,
-                height: radius * 2,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => _fallback(),
-                errorWidget: (_, __, ___) => _fallback(),
-              ),
+        child: CachedNetworkImage(
+          key: ValueKey(url),
+          imageUrl: url,
+          width: diameter,
+          height: diameter,
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          placeholder: (context, url) {
+            return _fallbackAvatar(diameter);
+          },
+          errorWidget: (context, url, error) {
+            debugPrint('USER AVATAR ERROR: $error');
+            return _fallbackAvatar(diameter);
+          },
+          imageBuilder: (context, imageProvider) {
+            return Image(
+              image: imageProvider,
+              width: diameter,
+              height: diameter,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              gaplessPlayback: true,
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _fallback() {
+  Widget _fallbackAvatar(double diameter) {
     return Container(
-      width: radius * 2,
-      height: radius * 2,
+      width: diameter,
+      height: diameter,
       alignment: Alignment.center,
       color: AppColors.warmSand,
-      child: Text(
-        _initial,
-        style: TextStyle(
-          color: AppColors.heritageBrown,
-          fontSize: radius * 0.7,
-          fontWeight: FontWeight.bold,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _initial,
+          style: TextStyle(
+            color: AppColors.heritageBrown,
+            fontSize: radius * 0.7,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

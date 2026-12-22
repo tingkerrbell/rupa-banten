@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -23,9 +22,7 @@ class ProfileView extends GetView<ProfileController> {
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Get.back(result: true),
             child: const Text('Keluar'),
           ),
@@ -60,9 +57,7 @@ class ProfileView extends GetView<ProfileController> {
         final user = authController.currentUser.value;
 
         if (user == null) {
-          return const Center(
-            child: Text('Data pengguna tidak ditemukan.'),
-          );
+          return const Center(child: Text('Data pengguna tidak ditemukan.'));
         }
 
         final preview = controller.previewPhoto.value;
@@ -342,10 +337,7 @@ class _ProfileInfo extends StatelessWidget {
       leading: Icon(icon, color: AppColors.terracotta),
       title: Text(
         label,
-        style: const TextStyle(
-          fontSize: 12,
-          color: AppColors.mutedBrown,
-        ),
+        style: const TextStyle(fontSize: 12, color: AppColors.mutedBrown),
       ),
       subtitle: Text(
         value,

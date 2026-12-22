@@ -49,14 +49,28 @@ class CategoryBar extends GetView<CatalogController> {
                 return ChoiceChip(
                   selected: active,
                   showCheckmark: false,
-                  avatar: Icon(_icon(label), size: 18, color: active ? s.onPrimary : s.primary),
-                  label: Text(label,
-                      style: bodyStyle(size: 13, w: FontWeight.w800, c: active ? s.onPrimary : s.onSurface)),
+                  avatar: Icon(
+                    _icon(label),
+                    size: 18,
+                    color: active ? s.onPrimary : s.primary,
+                  ),
+                  label: Text(
+                    label,
+                    style: bodyStyle(
+                      size: 13,
+                      w: FontWeight.w800,
+                      c: active ? s.onPrimary : s.onSurface,
+                    ),
+                  ),
                   selectedColor: s.primary,
                   backgroundColor: s.surface,
-                  shape: StadiumBorder(side: BorderSide(color: active ? s.primary : s.outlineVariant)),
-                  onSelected: (_) =>
-                      controller.category.value = (active && value.isNotEmpty) ? '' : value,
+                  shape: StadiumBorder(
+                    side: BorderSide(
+                      color: active ? s.primary : s.outlineVariant,
+                    ),
+                  ),
+                  onSelected: (_) => controller.category.value =
+                      (active && value.isNotEmpty) ? '' : value,
                 );
               },
             ),

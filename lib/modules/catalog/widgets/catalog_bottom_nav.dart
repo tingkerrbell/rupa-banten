@@ -10,7 +10,12 @@ class CatalogBottomNav extends StatelessWidget {
 
   final int selectedIndex;
 
-  static const _routes = [null, AppRoutes.stores, AppRoutes.cart, AppRoutes.orders];
+  static const _routes = [
+    null,
+    AppRoutes.stores,
+    AppRoutes.cart,
+    AppRoutes.orders,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +23,13 @@ class CatalogBottomNav extends StatelessWidget {
     final orders = Get.find<OrdersController>();
 
     return Obx(() {
-      final count = cart.lines.fold<int>(0, (sum, l) => sum + l.item.quantity); // jumlah jenis produk
-       final activeOrders = orders.orders
-            .where((o) => o.status != 'completed' && o.status != 'cancelled')
-            .length;
+      final count = cart.lines.fold<int>(
+        0,
+        (sum, l) => sum + l.item.quantity,
+      ); // jumlah jenis produk
+      final activeOrders = orders.orders
+          .where((o) => o.status != 'completed' && o.status != 'cancelled')
+          .length;
 
       return NavigationBar(
         height: 68,
@@ -58,7 +66,7 @@ class CatalogBottomNav extends StatelessWidget {
             ),
             label: 'Keranjang',
           ),
-           NavigationDestination(
+          NavigationDestination(
             icon: Badge.count(
               count: activeOrders,
               isLabelVisible: activeOrders > 0,

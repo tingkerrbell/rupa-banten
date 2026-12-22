@@ -202,10 +202,8 @@ class _LoadingState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Memuat produk…',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: 14,
-              color: AppColors.mutedBrown,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 14, color: AppColors.mutedBrown),
           ),
         ],
       ),
@@ -520,7 +518,11 @@ class _ProductTile extends StatelessWidget {
                     enabled: !anyBusy,
                     onSelected: (action) => _onAction(context, action),
                     itemBuilder: (_) => [
-                      _menuItem(_ProductAction.edit, Icons.edit_outlined, 'Edit'),
+                      _menuItem(
+                        _ProductAction.edit,
+                        Icons.edit_outlined,
+                        'Edit',
+                      ),
                       _menuItem(
                         _ProductAction.stock,
                         Icons.inventory_outlined,
@@ -703,10 +705,8 @@ class _StockDialogState extends State<_StockDialog> {
             widget.product.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: 14,
-              color: AppColors.mutedBrown,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 14, color: AppColors.mutedBrown),
           ),
           const SizedBox(height: 12),
           TextField(
