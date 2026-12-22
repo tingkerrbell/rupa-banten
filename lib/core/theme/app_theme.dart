@@ -31,12 +31,24 @@ class AppTheme {
         fontFamily: GoogleFonts.manrope().fontFamily,
       ),
 
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.softWhite,
-        foregroundColor: AppColors.heritageBrown,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
+      
+appBarTheme: const AppBarTheme(
+  backgroundColor: AppColors.heritageBrown,
+  foregroundColor: AppColors.softWhite,
+  elevation: 0,
+  scrolledUnderElevation: 0,
+  surfaceTintColor: Colors.transparent,
+  centerTitle: true,
+  titleTextStyle: TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    color: AppColors.softWhite,
+  ),
+  iconTheme: IconThemeData(
+    color: AppColors.softWhite,
+  ),
+),
+
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

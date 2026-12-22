@@ -7,6 +7,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_network_image.dart';
 import '../controllers/cart_controller.dart';
 import '../../catalog/widgets/catalog_bottom_nav.dart';
+import '../../../core/widgets/app_page_header.dart';
 
 class CartView extends StatefulWidget {
   const CartView({super.key});
@@ -34,19 +35,10 @@ class _CartViewState extends State<CartView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Obx(() {
-          final count = controller.lines.fold<int>(
-            0,
-            (sum, line) => sum + line.item.quantity,
-          );
-
-          return Text(
-            count > 0 ? 'Keranjang ($count)' : 'Keranjang',
-          );
-        }),
-      ),
+      appBar: AppPageHeader(
+  title: 'Keranjang',
+  icon: Icons.shopping_cart_rounded,
+),
       bottomNavigationBar: const CatalogBottomNav(
         selectedIndex: 2,
       ),

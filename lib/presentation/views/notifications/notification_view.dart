@@ -18,8 +18,7 @@ class NotificationView extends GetView<NotificationController> {
         actions: [
           Obx(
             () => TextButton(
-              onPressed:
-                  controller.unreadCount == 0 ||
+              onPressed: controller.unreadCount == 0 ||
                       controller.isUpdating.value
                   ? null
                   : controller.markAllAsRead,
@@ -31,9 +30,7 @@ class NotificationView extends GetView<NotificationController> {
       body: Obx(() {
         if (controller.isLoading.value &&
             controller.notifications.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (controller.errorMessage.value.isNotEmpty &&
@@ -84,16 +81,13 @@ class NotificationView extends GetView<NotificationController> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             itemCount: controller.notifications.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
-              final notification =
-                  controller.notifications[index];
+              final notification = controller.notifications[index];
 
               return _NotificationTile(
                 notification: notification,
-                onTap: () =>
-                    controller.openNotification(notification),
+                onTap: () => controller.markAsRead(notification),
               );
             },
           ),
@@ -117,9 +111,7 @@ class _NotificationTile extends StatelessWidget {
     final isRead = notification.isRead;
 
     return Material(
-      color: isRead
-          ? Colors.white
-          : const Color(0xFFFFF3DD),
+      color: isRead ? Colors.white : const Color(0xFFFFF3DD),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -144,9 +136,8 @@ class _NotificationTile extends StatelessWidget {
                     Text(
                       notification.title,
                       style: TextStyle(
-                        fontWeight: isRead
-                            ? FontWeight.w500
-                            : FontWeight.w700,
+                        fontWeight:
+                            isRead ? FontWeight.w500 : FontWeight.w700,
                         fontSize: 14,
                       ),
                     ),
@@ -190,17 +181,12 @@ class _NotificationTile extends StatelessWidget {
       case 'order':
       case 'new_order':
         return Icons.shopping_bag_outlined;
-      case 'order_status':
-        return Icons.shopping_bag_outlined;
-      case 'order_received':
-        return Icons.inventory_2_outlined;
       case 'payment':
         return Icons.payment_outlined;
       case 'shipping':
       case 'delivery':
         return Icons.local_shipping_outlined;
       case 'cancellation':
-      case 'cancellation_update':
         return Icons.cancel_outlined;
       case 'promotion':
         return Icons.campaign_outlined;
@@ -242,10 +228,7 @@ class _MessageState extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: onRetry,
